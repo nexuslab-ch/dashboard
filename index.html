@@ -93,6 +93,9 @@ h3 { font-size: .95rem; font-weight: 700; }
 .recette-remplie span.ok { border-style: solid; background: var(--corail-doux); border-color: transparent; color: var(--corail-texte); }
 .recette-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px; align-items: start; }
 .recette-bloc header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.alerte-appels { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--corail) 10%, var(--carte)); border: 1px solid color-mix(in srgb, var(--corail) 35%, transparent); font-size: .85rem; }
+.alerte-appels > svg { width: 18px; height: 18px; flex: none; color: var(--corail); }
+.alerte-appels > div { flex: 1; min-width: 200px; }
 .recette-astuce { margin: -6px 0 18px; padding: 12px 16px; border-radius: 12px; background: var(--carte); border: 1px dashed var(--ligne); font-size: .85rem; color: var(--texte-2); }
 .recette-code { white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .8rem; line-height: 1.5; background: var(--fond); border: 1px solid var(--ligne); border-radius: 12px; padding: 12px 14px; max-height: 420px; overflow: auto; overflow-wrap: anywhere; }
 .recette-check { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 6px; }
@@ -911,6 +914,7 @@ const ICONES = {
   wiki: '<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M8 7h6M8 11h6"/>',
   depenses: '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18"/><path d="M7 15h3"/><path d="M16 6l-2-3H8L6 6"/>',
   copier: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  telephone: '<path d="M5 4h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 5.6 5.6l1.4-2.3L19.5 15V18.5a2 2 0 0 1-2 2A15.5 15.5 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
   calendrierExport: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 13v5M9.5 15.5L12 18l2.5-2.5"/>',
 };
 const icone = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[n]}</svg>`;
@@ -1025,6 +1029,80 @@ const contactsDe = (clientId) => db.contacts_clients.filter((x) => x.client_id =
 function ilYa(date) {
   const j = Math.round((new Date(aujourdhui() + "T12:00:00") - new Date(date + "T12:00:00")) / 86400000);
   return j <= 0 ? "aujourd’hui" : j === 1 ? "hier" : j < 30 ? `il y a ${j} j` : dateCourte(date);
+}
+/* ---------- Règle des deux appels (méthode reprise de Genedis) ----------
+   Un appel lancé depuis le dashboard est noté tout seul, avec l'heure. Après deux appels
+   sans réponse d'affilée, on ne rappelle pas une troisième fois : on écrit un mail. */
+const MAX_APPELS = 2;
+function appelsSansReponse(clientId) {
+  const l = [];
+  for (const x of contactsDe(clientId)) { if (x.canal === "appel" && x.resultat === "sans_reponse") l.push(x); else break; }
+  return l;
+}
+function heureContact(x) {
+  if (!x.cree_le) return "";
+  const d = new Date(x.cree_le);
+  if (isoLocal(d) !== x.date) return "";
+  return d.toLocaleTimeString("fr-CH", { hour: "2-digit", minute: "2-digit" }).replace(":", "h");
+}
+const quandContact = (x) => dateFr(x.date) + (heureContact(x) ? " à " + heureContact(x) : "");
+function alerteAppels(c) {
+  const a = appelsSansReponse(c.id);
+  if (a.length < MAX_APPELS) return "";
+  return `<div class="alerte-appels">${icone("telephone")}<div><b>${a.length} appels sans réponse</b> (${esc(a.slice(0, 3).reverse().map(quandContact).join(", "))}). Par respect, on ne rappelle pas une ${a.length + 1 === 3 ? "troisième" : "nouvelle"} fois : on écrit un mail.</div>${c.email ? `<button class="btn mini primaire" data-action="ecrireMail" data-client="${c.id}" data-modele="apres_appels">${icone("mail")}Écrire le mail</button>` : '<span class="petit">Pas d’e-mail dans la fiche : passe en boutique ou écris par WhatsApp.</span>'}</div>`;
+}
+function appelerClient(id, forcer) {
+  const c = parId("clients", id);
+  if (!c?.telephone) { toast("Pas de numéro dans la fiche.", "erreur"); return; }
+  const a = appelsSansReponse(id);
+  if (a.length >= MAX_APPELS && !forcer) {
+    fenetre(`Déjà ${a.length} appels sans réponse`, `<p style="margin-top:0">${esc(c.nom)} a déjà été appelé ${a.length} fois sans réponse : ${esc(a.slice().reverse().map((x) => quandContact(x) + (x.membre_id ? " par " + prenomDe(x.membre_id) : "")).join(", "))}.</p>
+      <p>La règle de l’équipe : après deux appels, on n’insiste pas au téléphone, on écrit un mail. Ça laisse la personne répondre quand elle peut.</p>
+      <div class="boutons" style="justify-content:flex-start;flex-wrap:wrap;margin-top:16px">${c.email ? `<button class="btn primaire" data-action="ecrireMail" data-client="${c.id}" data-modele="apres_appels">${icone("mail")}Écrire le mail</button>` : ""}<button class="btn" data-action="appelerQuandMeme" data-id="${c.id}">Appeler quand même (elle a demandé qu’on rappelle)</button></div>`);
+    return;
+  }
+  // Le numéro s'ouvre tout de suite (téléphone, FaceTime, Teams, Lien avec Windows), puis l'appel est noté
+  const lien = document.createElement("a");
+  lien.href = "tel:" + c.telephone.replace(/[^\d+]/g, "");
+  document.body.appendChild(lien); lien.click(); lien.remove();
+  noterAppel(c);
+}
+async function noterAppel(c) {
+  const m = moi();
+  try {
+    const x = await enregistrer("contacts_clients", { client_id: c.id, membre_id: m?.id || null, date: aujourdhui(), canal: "appel", resultat: "sans_reponse", notes: null });
+    const maj = {};
+    if (!c.responsable_id && m) maj.responsable_id = m.id;
+    if (c.statut === "prospect") maj.statut = "contacte";
+    if (Object.keys(maj).length) await enregistrer("clients", maj, c.id);
+    rendre();
+    toast(`Appel à ${c.nom} noté à ${heureContact(x) || "l’instant"}.`);
+    setTimeout(() => apresAppel(x.id), 600);
+  } catch (err) { toast(msgErreur(err), "erreur"); }
+}
+function apresAppel(contactId) {
+  const x = parId("contacts_clients", contactId), c = x && parId("clients", x.client_id);
+  if (!x || !c || dlg.open) return;
+  const n = appelsSansReponse(c.id).length;
+  formulaire({
+    titre: `Appel à ${c.nom}, ${quandContact(x)}`, texteBouton: "Enregistrer",
+    champs: [
+      { nom: "resultat", label: "Comment ça s’est passé ?", type: "choix", options: options("resultatContact", ["sans_reponse", "a_rappeler", "interesse", "rdv_pris", "devis_demande", "pas_interesse", "autre"]), defaut: "sans_reponse", pleine: true },
+      { nom: "notes", label: "Ce qui s’est dit", type: "textarea", pleine: true, rows: 2, placeholder: "Message laissé sur le répondeur, rappeler jeudi après 14h..." },
+      { nom: "prochaine_action", label: "Prochaine action", pleine: true },
+      { nom: "date_relance", label: "Prochaine relance", type: "date" },
+    ],
+    valeurs: { resultat: "sans_reponse", prochaine_action: c.prochaine_action || "", date_relance: ajouterJours(aujourdhui(), 2) },
+    extra: `<p class="petit muted" style="margin:12px 0 0">L’appel est déjà noté. Si tu fermes cette fenêtre, il reste en « Pas de réponse ».${n >= MAX_APPELS ? " C’est le " + n + "e appel sans réponse : la prochaine fois, on écrit un mail." : ""}</p>`,
+    enregistrer: async (v) => {
+      await enregistrer("contacts_clients", { resultat: v.resultat, notes: v.notes }, contactId);
+      const maj = { prochaine_action: v.prochaine_action, date_relance: v.date_relance };
+      if (v.resultat === "sans_reponse" && appelsSansReponse(c.id).length >= MAX_APPELS && !v.prochaine_action) maj.prochaine_action = "Envoyer un mail (2 appels sans réponse)";
+      if (v.resultat === "rdv_pris" && ["prospect", "contacte"].includes(c.statut)) maj.statut = "rendez_vous";
+      await enregistrer("clients", maj, c.id);
+      toast("Appel complété.");
+    },
+  });
 }
 function bulleContacts(c) {
   const cs = contactsDe(c.id), dernier = cs[0];
@@ -1614,6 +1692,7 @@ function carteClient(c) {
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="projet" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc([c.secteur, c.localite].filter(Boolean).join(" · ") || "PME")}</span>${etiquetteMembre(c.responsable_id, c.id)}</div>
     <div class="titre">${esc(c.nom)}</div>
     ${dernier ? `<div class="dernier-contact">${badge("resultatContact", dernier.resultat)}<span>${esc(libelle("canalContact", dernier.canal))}${dernier.membre_id ? " par " + esc(prenomDe(dernier.membre_id)) : ""}</span></div>` : ""}
+    ${appelsSansReponse(c.id).length >= MAX_APPELS ? `<div class="petit retard">${appelsSansReponse(c.id).length} appels sans réponse : mail</div>` : ""}
     ${c.prochaine_action ? `<div class="petit" style="color:var(--texte-2)">${icone("fleche").replace("<svg", '<svg style="width:13px;height:13px;vertical-align:-2px;margin-right:4px"')}${esc(c.prochaine_action)}</div>` : ""}
     <div class="bas">${bulleContacts(c)}<span class="droite">${c.date_relance ? `<span class="relance ${due ? "retard" : ""}">Relance ${dateCourte(c.date_relance)}</span>` : ""}</span></div>
   </article>`;
@@ -1632,10 +1711,10 @@ async function assignerClient(id, membreId) {
 }
 function ligneContact(x, supprimable) {
   const [, teinte] = ETIQ.canalContact[x.canal] || ["", "gris"];
-  return `<div class="journal-contact"><span class="ico t-${teinte}">${icone(x.canal === "visite" || x.canal === "rendez_vous" ? "clients" : x.canal === "email" ? "devis" : "reunions")}</span>
+  return `<div class="journal-contact"><span class="ico t-${teinte}">${icone(x.canal === "visite" || x.canal === "rendez_vous" ? "clients" : x.canal === "email" ? "mail" : x.canal === "appel" ? "telephone" : "reunions")}</span>
     <div class="corps"><div class="tete">${esc(libelle("canalContact", x.canal))} ${badge("resultatContact", x.resultat)}</div>
       ${x.notes ? `<div class="notes">${esc(x.notes)}</div>` : ""}
-      <div class="qui">${esc(dateFr(x.date))}${x.membre_id ? " · par " + esc(parId("membres", x.membre_id)?.nom || "") : ""}</div></div>
+      <div class="qui">${esc(quandContact(x))}${x.membre_id ? " · par " + esc(parId("membres", x.membre_id)?.nom || "") : ""}</div></div>
     ${supprimable ? `<button type="button" class="btn danger mini" data-suppr-contact="${x.id}" aria-label="Supprimer ce contact">×</button>` : ""}</div>`;
 }
 function journalClient(id) {
@@ -1654,7 +1733,7 @@ function journalClient(id) {
       { nom: "prochaine_action", label: "Prochaine action", pleine: true, placeholder: "Envoyer la maquette, rappeler, passer en boutique..." },
     ],
     valeurs: { date: aujourdhui(), date_relance: c.date_relance && c.date_relance > aujourdhui() ? c.date_relance : ajouterJours(aujourdhui(), 3), prochaine_action: c.prochaine_action || "" },
-    extra: resume.replace('class="resume-suivi"', 'class="resume-suivi" style="margin:16px 0 0"') + `<h3 style="margin:18px 0 2px">Historique</h3><div class="journal" id="journal-liste">${cs.map((x) => ligneContact(x, true)).join("") || '<div class="vide-liste">Aucun contact noté pour l’instant. Le premier fera passer la PME en « Contacté ».</div>'}</div>`,
+    extra: resume.replace('class="resume-suivi"', 'class="resume-suivi" style="margin:16px 0 0"') + alerteAppels(c) + `<h3 style="margin:18px 0 2px">Historique</h3><div class="journal" id="journal-liste">${cs.map((x) => ligneContact(x, true)).join("") || '<div class="vide-liste">Aucun contact noté pour l’instant. Le premier fera passer la PME en « Contacté ».</div>'}</div>`,
     enregistrer: async (v) => {
       const m = moi();
       await enregistrer("contacts_clients", { client_id: id, membre_id: m?.id || null, date: v.date, canal: v.canal, resultat: v.resultat, notes: v.notes });
@@ -1727,14 +1806,14 @@ function ficheClient(id) {
   return `
   <div class="fil"><a href="#/clients">Clients</a></div>
   <div class="entete"><div><h1>${esc(c.nom)}</h1><div class="sous-titre">${esc([c.secteur, c.localite].filter(Boolean).join(" · ") || "PME")}</div></div>
-    <div class="boutons">${selectStatut("clients", c.id, "statutClient", c.statut)}<button class="btn primaire" data-action="ecrireMail" data-client="${c.id}">${icone("mail")}Mail</button><button class="btn" data-action="modifierClient" data-id="${c.id}">${icone("crayon")}Modifier</button></div></div>
+    <div class="boutons">${selectStatut("clients", c.id, "statutClient", c.statut)}${c.telephone ? `<button class="btn primaire" data-action="appelerClient" data-id="${c.id}" title="Appelle et note l’appel avec l’heure">${icone("telephone")}Appeler</button>` : ""}<button class="btn${c.telephone ? "" : " primaire"}" data-action="ecrireMail" data-client="${c.id}">${icone("mail")}Mail</button><button class="btn" data-action="modifierClient" data-id="${c.id}">${icone("crayon")}Modifier</button></div></div>
   <div class="grille g-fiche">
     <div class="pile">
       <section class="carte" style="order:1"><header><h2>Coordonnées</h2></header><dl class="infos">
         <dt>Suivi par</dt><dd>${etiquetteMembre(c.responsable_id, c.id)}</dd>
         <dt>Contact</dt><dd>${esc(c.contact || "") || vide}</dd>
-        <dt>E-mail</dt><dd>${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : vide}</dd>
-        <dt>Téléphone</dt><dd>${c.telephone ? `<a href="tel:${esc(c.telephone.replace(/\s/g, ""))}">${esc(c.telephone)}</a>` : vide}</dd>
+        <dt>E-mail</dt><dd>${c.email ? `<a href="mailto:${esc(c.email)}" data-action="ecrireMail" data-client="${c.id}" title="Écrire depuis le dashboard (le mail est noté dans le suivi)">${esc(c.email)}</a>` : vide}</dd>
+        <dt>Téléphone</dt><dd>${c.telephone ? `<a href="tel:${esc(c.telephone.replace(/\s/g, ""))}" data-action="appelerClient" data-id="${c.id}" title="Appeler et noter l’appel">${esc(c.telephone)}</a>` : vide}</dd>
         <dt>Adresse</dt><dd>${esc(adresse) || vide}</dd>
         <dt>Source</dt><dd>${esc(c.source || "") || vide}</dd>
         <dt>Prochaine action</dt><dd>${esc(c.prochaine_action || "") || vide}</dd>
@@ -1746,6 +1825,7 @@ function ficheClient(id) {
     </div>
     <div class="pile">
       <section class="carte" style="order:2"><header><h2>Suivi des contacts <span class="muted petit">${contactsDe(c.id).length}</span></h2><button class="btn primaire mini" data-action="journalClient" data-id="${c.id}">${icone("plus")}Noter un contact</button></header>
+        ${alerteAppels(c)}
         ${contactsDe(c.id).length ? `<div class="journal">${contactsDe(c.id).slice(0, 6).map((x) => ligneContact(x)).join("")}</div>${contactsDe(c.id).length > 6 ? `<button class="btn discret mini" data-action="journalClient" data-id="${c.id}">Voir tout l’historique</button>` : ""}` : '<div class="vide-liste">Aucun contact noté. Note chaque appel, message ou visite pour que toute l’équipe sache où en est cette PME.</div>'}
       </section>
       <section class="carte" style="order:5"><header><h2>Sites</h2><button class="btn mini" data-action="nouveauProjet" data-client="${c.id}">${icone("plus")}Site</button></header>
@@ -2025,6 +2105,11 @@ const MODELES_MAIL = {
     titre: "Relance",
     sujet: () => "Suite à notre échange",
     corps: ({ dernier }) => `Bonjour,\n\nJe me permets de revenir vers vous suite à notre échange${dernier ? " du " + dateFr(dernier.date) : ""}. Est-ce que vous avez eu le temps d’y réfléchir ?\n\nSi c’est plus simple, on peut aussi en parler de vive voix : il suffit de me dire quand ça vous arrange.\n\nMeilleures salutations,`,
+  },
+  apres_appels: {
+    titre: "Après deux appels sans réponse",
+    sujet: () => "J’ai essayé de vous joindre",
+    corps: ({ c }) => { const a = c ? appelsSansReponse(c.id).slice().reverse() : []; return `Bonjour,\n\nJ’ai essayé de vous joindre par téléphone${a.length ? " le " + a.map((x) => dateFr(x.date)).filter((v, i, t) => t.indexOf(v) === i).join(" et le ") : ""}, sans succès. Je ne veux pas vous déranger, je vous écris donc plutôt ici.\n\n[Raison du contact en une ou deux phrases]\n\nSi ça vous intéresse, vous pouvez simplement répondre à ce mail ou me dire quel moment vous arrange pour un court appel.\n\nMeilleures salutations,`; },
   },
   devis: {
     titre: "Envoi du devis",
@@ -4200,7 +4285,9 @@ const ACTIONS = {
   attribuerClient: (ds) => attribuerClient(ds.id),
   assignerClient: (ds) => assignerClient(ds.id, ds.membre),
   journalClient: (ds) => journalClient(ds.id),
-  ecrireMail: (ds) => ecrireMail(ds.client || null, { devis_id: ds.devis || null }),
+  ecrireMail: (ds) => ecrireMail(ds.client || null, { devis_id: ds.devis || null, modele: ds.modele || undefined }),
+  appelerClient: (ds) => appelerClient(ds.id),
+  appelerQuandMeme: (ds) => appelerClient(ds.id, true),
   voirMail: (ds) => voirMail(ds.id),
   editerRecette: (ds) => editerRecette(ds.id || null),
   copierRecette: (ds) => copierRecette(ds.id, ds.champ),

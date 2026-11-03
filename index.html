@@ -566,6 +566,86 @@ span.etiquette:hover { box-shadow: none; }
 .g-ent .barre-ligne { grid-template-columns: minmax(0, 1.2fr) 1fr 28px; }
 @media (max-width: 760px) { .g-ent { grid-template-columns: 1fr; } }
 .choix-multiples label:has(input:checked) { background: var(--graphite); color: var(--sur-graphite); border-color: var(--graphite); }
+/* ---------- Entretiens et cahier des charges ---------- */
+.cdc { display: grid; gap: 18px; max-width: 860px; }
+.cdc-etapes { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
+.cdc-etapes li { flex: 1; min-width: 0; }
+.cdc-etapes .pas, .cdc-etapes button { display: flex; align-items: center; gap: 9px; width: 100%; height: 100%; padding: 9px 12px; border-radius: 14px; border: 1px solid var(--ligne); background: var(--carte); font: inherit; font-size: .85rem; font-weight: 700; color: var(--texte-3); text-align: left; }
+.cdc-etapes button { cursor: pointer; }
+.cdc-etapes button:hover { border-color: var(--graphite); color: var(--texte); }
+.cdc-etapes .rond { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--fond-2); font-size: .8rem; font-weight: 800; }
+.cdc-etapes .nom { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cdc-etapes li.fait button, .cdc-etapes li.fait .pas { color: var(--texte-2); }
+.cdc-etapes li.fait .rond { background: var(--corail-doux); color: var(--corail-texte); }
+.cdc-etapes li.actif .pas { background: var(--graphite); border-color: var(--graphite); color: var(--sur-graphite); }
+.cdc-etapes li.actif .rond { background: var(--corail); color: #1D1D1F; }
+.cdc-consigne { margin: 0; color: var(--texte-2); font-weight: 600; }
+.carte .cdc-consigne { margin: -4px 0 14px; }
+.lien-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--texte); text-decoration: underline; text-decoration-color: var(--corail); text-underline-offset: 3px; cursor: pointer; }
+.cdc-recherche { width: 100%; border: 1px solid var(--ligne-forte); background: var(--champ); border-radius: var(--pilule); padding: 10px 16px; margin-bottom: 10px; }
+.cdc-recherche:focus { outline: none; border-color: var(--graphite); box-shadow: 0 0 0 4px var(--corail-doux); }
+.cdc-clients { max-height: 320px; overflow-y: auto; padding: 3px; margin: -3px; }
+.cdc-clients button { text-align: left; }
+.cdc-types label { padding: 9px 15px; font-size: .9rem; }
+.cdc-types label { position: relative; }
+.cdc-types input { position: absolute; opacity: 0; pointer-events: none; }
+.cdc-types label:has(input:focus-visible) { outline: 2px solid var(--corail); outline-offset: 2px; }
+.cdc-connu summary { cursor: pointer; font-weight: 800; }
+.cdc-questions { counter-reset: q; }
+.cdc-q { display: flex; gap: 8px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--ligne); }
+.cdc-q::before { counter-increment: q; content: counter(q); flex: none; width: 24px; height: 24px; margin-top: 6px; border-radius: 50%; background: var(--fond-2); display: grid; place-items: center; font-size: .74rem; font-weight: 800; color: var(--texte-2); }
+.cdc-q .corps { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.cdc-q textarea, .cdc-section input { width: 100%; border: 1px solid transparent; background: transparent; border-radius: 10px; padding: 6px 8px; resize: none; overflow: hidden; font-weight: 600; line-height: 1.45; }
+.cdc-q textarea:hover, .cdc-section input:hover { border-color: var(--ligne); }
+.cdc-q small, .cdc-aide { color: var(--texte-3); font-size: .8rem; padding: 0 8px; }
+.cdc-aide { padding: 0; }
+.cdc-theme > .btn { margin-top: 8px; }
+.cdc-sugg { margin-top: 12px; border-top: 1px dashed var(--ligne-forte); padding-top: 12px; }
+.cdc-sugg summary { cursor: pointer; font-weight: 700; font-size: .86rem; color: var(--texte-2); }
+.cdc-sugg-ligne { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 8px 0; font-size: .9rem; border-bottom: 1px solid var(--ligne); }
+.cdc-sugg-ligne:last-child { border-bottom: 0; }
+.cdc-sugg-ligne .btn { flex: none; }
+.cdc-themes { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 3px; margin: -3px; }
+.cdc-themes::-webkit-scrollbar { display: none; }
+.cdc-themes button { flex: none; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--ligne-forte); background: var(--carte); border-radius: var(--pilule); padding: 7px 13px; font: inherit; font-size: .84rem; font-weight: 700; color: var(--texte-2); cursor: pointer; }
+.cdc-themes button svg { width: 15px; height: 15px; }
+.cdc-themes button:hover { border-color: var(--graphite); }
+.cdc-themes button[aria-pressed="true"] { background: var(--graphite); border-color: var(--graphite); color: var(--sur-graphite); }
+.cdc-themes .compte { font-size: .74rem; font-weight: 800; opacity: .7; font-variant-numeric: tabular-nums; }
+.cdc-themes button.complet .compte { color: var(--t-vert); opacity: 1; }
+.cdc-themes button.complet[aria-pressed="true"] .compte { color: inherit; }
+.cdc-rep { display: grid; gap: 6px; padding: 16px 0; border-bottom: 1px solid var(--ligne); }
+.cdc-rep:first-of-type { padding-top: 4px; }
+.cdc-rep label { font-weight: 700; font-size: 1rem; }
+.cdc-rep textarea, .cdc-section textarea, .cdc-notes textarea { width: 100%; border: 1px solid var(--ligne-forte); background: var(--champ); border-radius: 12px; padding: 10px 12px; resize: vertical; min-height: 76px; line-height: 1.5; }
+.cdc-q textarea:focus, .cdc-section input:focus, .cdc-rep textarea:focus, .cdc-section textarea:focus, .cdc-notes textarea:focus { outline: none; border-color: var(--graphite); background: var(--champ); box-shadow: 0 0 0 4px var(--corail-doux); }
+.cdc-rep-pied { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+.cdc-drapeau { flex: none; border: 1px dashed var(--ligne-forte); background: transparent; border-radius: var(--pilule); padding: 4px 11px; font: inherit; font-size: .78rem; font-weight: 700; color: var(--texte-3); cursor: pointer; }
+.cdc-drapeau:hover { color: var(--texte); border-color: var(--graphite); }
+.cdc-drapeau[aria-pressed="true"] { border: 1px solid transparent; background: var(--t-jaune-bg); color: var(--t-jaune); }
+.cdc-relance { flex: 1; min-width: 210px; margin: 0; font-size: .86rem; color: var(--texte-2); background: var(--fond); border-left: 3px solid var(--corail); border-radius: 0 10px 10px 0; padding: 6px 10px; }
+.cdc-relance b { display: block; font-size: .66rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--corail-texte); }
+.cdc-nav { display: flex; gap: 8px; justify-content: space-between; flex-wrap: wrap; margin-top: 16px; }
+.cdc-reste > header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.cdc-reste-ligne { display: grid; gap: 1px; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--ligne); background: none; padding: 9px 0; font: inherit; font-size: .9rem; font-weight: 600; color: var(--texte); cursor: pointer; }
+.cdc-reste-ligne:last-child { border-bottom: 0; }
+.cdc-reste-ligne:hover { color: var(--corail-texte); }
+.cdc-manque { margin: 6px 0 12px; padding-left: 20px; font-size: .92rem; }
+.cdc-manque li { margin: 3px 0; }
+.cdc-section + .cdc-section { margin-top: 16px; }
+.cdc-section input { font-weight: 800; font-size: 1rem; margin: 0 0 4px -8px; width: calc(100% + 8px); }
+.cdc-explication { margin: 12px 0 18px; padding-left: 22px; display: grid; gap: 8px; color: var(--texte-2); }
+.cdc-explication b { color: var(--texte); }
+.cdc-etat { font-size: .8rem; color: var(--texte-3); white-space: nowrap; }
+.cdc-etat.erreur { color: var(--t-rouge); font-weight: 700; }
+.ent-pied .btn.discret { white-space: normal; text-align: left; }
+@media (max-width: 640px) {
+  .cdc-etapes li:not(.actif) { flex: none; }
+  .cdc-etapes li:not(.actif) .nom { display: none; }
+  .cdc-etapes .pas, .cdc-etapes button { padding: 7px; }
+  .cdc-etat { display: none; }
+  .cdc-sugg-ligne { align-items: flex-start; }
+}
 
 /* ---------- Fenêtres ---------- */
 dialog { border: 0; padding: 0; border-radius: 26px; background: var(--carte); color: var(--texte); width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 32px); box-shadow: 0 30px 90px rgba(0, 0, 0, 0.35); }
@@ -864,6 +944,7 @@ const ETIQ = {
   sourceIndicateur: { manuel: "Saisie à la main", clients_contactes: "Auto : PME contactées", rendez_vous: "Auto : rendez-vous obtenus", devis_envoyes: "Auto : devis envoyés", mandats_signes: "Auto : mandats signés", ca_facture: "Auto : CA facturé (CHF)", ca_encaisse: "Auto : CA encaissé (CHF)", taches_faites: "Auto : tâches terminées" },
   typeDoc: { contrat: "Contrat", devis: "Devis", facture: "Facture", brief: "Brief", maquette: "Maquette", photo: "Photo", logo: "Logo", texte: "Texte", presentation: "Présentation", cours: "Cours BTA", administratif: "Administratif", proces_verbal: "Procès-verbal", autre: "Autre" },
   periode: { unique: "Paiement unique", mois: "Par mois", an: "Par an" },
+  etapeCdc: { preparation: ["Questions à préparer", "gris"], entretien: ["Entretien en cours", "bleu"], redaction: ["À rédiger", "jaune"], termine: ["Terminé", "vert"] },
   interet: { pas_interesse: ["Pas intéressé", "rouge"], curieux: ["Curieux", "gris"], demo: ["Veut une démo", "violet"], devis: ["Veut un devis", "corail"] },
   categoriePage: { equipe: ["Équipe", "corail"], process: ["Process", "bleu"], guide: ["Guide", "vert"], client: ["Client", "jaune"], bta: ["Business Team Academy", "violet"], autre: ["Autre", "gris"] },
 };
@@ -910,6 +991,7 @@ const ICONES = {
   etoile: '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
   eclair: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
   situations: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5"/><path d="M22 9v6"/>',
+  cahier: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 12.5l1.8 1.8 3.4-3.6"/><path d="M9 17.5h6"/>',
   entretien: '<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.4-5A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10h7M8.5 13.5h4.5"/>',
   wiki: '<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M8 7h6M8 11h6"/>',
   depenses: '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18"/><path d="M7 15h3"/><path d="M16 6l-2-3H8L6 6"/>',
@@ -950,6 +1032,7 @@ const TABLES = {
   mails_envoyes: { ordre: ["cree_le", false], optionnel: true },
   mails_recus: { ordre: ["recu_le", false], optionnel: true },
   depenses: { ordre: ["date", false], optionnel: true },
+  cahiers_charges: { ordre: ["modifie_le", false], optionnel: true },
 };
 /* Tables pas encore créées (migration 006 pas lancée) : le reste du dashboard continue de fonctionner. */
 const tablesAbsentes = new Set();
@@ -1437,6 +1520,7 @@ const PAGES = {
   objectifs: { titre: "Objectifs", icone: "objectifs", rendre: pageObjectifs, groupe: "Pilotage" },
   clients: { titre: "Clients et pipeline", icone: "clients", rendre: pageClients, groupe: "Commercial" },
   entretiens: { titre: "Entretiens découverte", icone: "entretien", rendre: pageEntretiens, groupe: "Commercial" },
+  cahiers: { titre: "Entretiens et cahier des charges", icone: "cahier", rendre: pageCahiers, groupe: "Commercial" },
   mails: { titre: "Mails", icone: "mail", rendre: pageMails, groupe: "Commercial" },
   offres: { titre: "Offres", icone: "offres", rendre: pageOffres, groupe: "Commercial" },
   devis: { titre: "Devis et factures", icone: "devis", rendre: pageDevis, groupe: "Commercial" },
@@ -1527,7 +1611,7 @@ function rendre() {
   $("#app").classList.remove("menu-ouvert");
   apresRendu(page);
 }
-function apresRendu(page) { if (page === "confidentiel") brancherRecette(); if (page === "taches") brancherGlisser(); if (page === "clients") brancherGlisserPipeline(); if (page === "entretiens") brancherEntretien(); }
+function apresRendu(page) { if (page === "confidentiel") brancherRecette(); if (page === "taches") brancherGlisser(); if (page === "clients") brancherGlisserPipeline(); if (page === "entretiens") brancherEntretien(); if (page === "cahiers") brancherCdc(); }
 window.addEventListener("hashchange", () => {
   if (/access_token|error_description/.test(location.hash)) return;
   rendre();
@@ -1801,6 +1885,7 @@ function ficheClient(id) {
   for (const r of db.retours.filter((r) => idsProjets.has(r.projet_id))) evts.push({ q: r.date, t: `Retour de ${r.auteur || "client"} : ${r.contenu.slice(0, 80)}` });
   for (const d of df) { evts.push({ q: d.date_emission, t: `${d.type === "devis" ? "Devis" : "Facture"} ${d.numero} (${chf(d.montant_ttc)})` }); if (d.date_paiement) evts.push({ q: d.date_paiement, t: `Paiement reçu : ${d.numero}` }); }
   for (const d of docs) evts.push({ q: d.date, t: `Document ajouté : ${d.nom}` });
+  for (const x of absente("cahiers_charges") ? [] : cahiersDe(id)) evts.push({ q: x.cree_le, t: `Cahier des charges commencé (${nomTypeCdc(x.type_projet).toLowerCase()})` });
   evts.sort((a, b) => String(b.q).localeCompare(String(a.q)));
   const adresse = [c.adresse, [c.npa, c.localite].filter(Boolean).join(" ")].filter(Boolean).join(", ");
   return `
@@ -1820,6 +1905,7 @@ function ficheClient(id) {
         <dt>Relance</dt><dd>${c.date_relance ? `<span class="${c.date_relance <= aujourdhui() ? "retard" : ""}">${dateFr(c.date_relance)}</span>` : vide}</dd>
         <dt>Suivi depuis</dt><dd>${dateFr(c.cree_le)}</dd></dl></section>
       ${carteEntretienClient(c)}
+      ${carteCdcClient(c)}
       <section class="carte" style="order:4"><header><h2>Notes</h2></header>${c.notes ? `<p class="texte-libre">${esc(c.notes)}</p>` : '<p class="muted petit" style="margin:0">Pas de note.</p>'}</section>
       <section class="carte" style="order:8"><header><h2>Historique</h2></header><ul class="chrono">${evts.slice(0, 25).map((e) => `<li><div>${esc(e.t)}</div><div class="quand">${dateFr(e.q)}</div></li>`).join("")}</ul></section>
     </div>
@@ -2072,6 +2158,539 @@ function carteEntretienClient(c) {
       ${e.reponses?.vaut ? `<dt>Valeur</dt><dd>${esc(e.reponses.vaut)} par mois</dd>` : ""}
       ${e.reponses?.notes ? `<dt>Notes</dt><dd class="texte-libre">${esc(e.reponses.notes)}</dd>` : ""}</dl>${liste.length > 1 ? `<p class="muted petit" style="margin:10px 0 0">${liste.length} entretiens au total</p>` : ""}`
     : '<p class="muted petit" style="margin:0">Pas encore d’entretien avec cette PME. Le guide aide à comprendre ce qui lui fait perdre du temps.</p>'}</section>`;
+}
+
+/* ==========================================================================
+   Entretiens et cahier des charges : un guide en quatre étapes
+   (client, questions, entretien, document), rangé dans la fiche du client.
+   Le document est construit uniquement à partir des réponses notées.
+   ========================================================================== */
+const TYPES_CDC = [["site", "Site internet"], ["outil", "Outil de gestion"], ["erp", "ERP ou tableau de bord"], ["autre", "Pas encore défini"]];
+const nomTypeCdc = (t) => (TYPES_CDC.find(([k]) => k === t) || TYPES_CDC[3])[1];
+/* Thèmes de l'entretien, dans l'ordre où on les aborde, et la section du document qui reçoit les questions ajoutées */
+const THEMES_CDC = [
+  ["contexte", "Contexte et objectifs", "Comprendre pourquoi le projet existe et ce qu’il doit changer.", "contexte"],
+  ["utilisateurs", "Utilisateurs", "Savoir pour qui on construit, et comment ces personnes travaillent.", "utilisateurs"],
+  ["actuel", "Fonctionnement actuel", "Voir comment ça se passe aujourd’hui, et avec quels outils.", "actuel"],
+  ["difficultes", "Difficultés", "Repérer ce qui coince vraiment, avec des exemples concrets.", "difficultes"],
+  ["besoins", "Besoins et fonctionnalités", "Lister ce que le projet doit faire, en séparant l’indispensable du reste.", "besoins"],
+  ["donnees", "Données et liens", "Savoir quelles informations on gère et avec quels outils il faut communiquer.", "donnees"],
+  ["contraintes", "Délais, budget et contraintes", "Cadrer ce qui est possible : date, budget, règles à respecter.", "contraintes"],
+  ["priorites", "Priorités et réussite", "Savoir ce qui compte le plus et comment on jugera le résultat.", "priorites"],
+];
+const SECTIONS_CDC = [
+  ["presentation", "Présentation du client"], ["contexte", "Contexte"], ["objectifs", "Objectifs"], ["utilisateurs", "Utilisateurs"],
+  ["actuel", "Fonctionnement actuel et outils"], ["difficultes", "Difficultés rencontrées"], ["besoins", "Besoins"], ["fonctionnalites", "Fonctionnalités attendues"],
+  ["processus", "Processus concernés"], ["donnees", "Données et intégrations"], ["contraintes", "Contraintes"], ["delais", "Délais et budget"],
+  ["priorites", "Priorités"], ["criteres", "Critères de réussite"], ["notes", "Notes de l’entretien"], ["clarifier", "Points à clarifier"], ["etapes", "Prochaines étapes"],
+];
+/* Banque de questions. ess : essentielle pour tous (true) ou pour certains types de projet ; pour : types concernés (vide = tous). */
+const QUESTIONS_CDC = [
+  { id: "c1", theme: "contexte", sec: "contexte", ess: true, court: "Origine du projet", texte: "Pourquoi voulez-vous lancer ce projet maintenant ?", relance: "Qu’est-ce qui a déclenché cette envie, concrètement ?" },
+  { id: "c2", theme: "contexte", sec: "objectifs", ess: true, court: "Objectif principal", texte: "Quand le projet sera terminé, qu’est-ce qui doit avoir changé pour vous ?", relance: "Si vous ne deviez garder qu’un seul résultat, lequel ?" },
+  { id: "c4", theme: "contexte", sec: "objectifs", ess: ["site"], pour: ["site"], court: "Action attendue des visiteurs", texte: "Que doit faire un visiteur après être passé sur le site ?", relance: "Appeler, réserver, demander un devis ou venir sur place ?" },
+  { id: "c3", theme: "contexte", sec: "objectifs", court: "Objectifs secondaires", texte: "Avez-vous d’autres objectifs, même secondaires ?" },
+  { id: "u1", theme: "utilisateurs", sec: "utilisateurs", ess: true, court: "Utilisateurs principaux", texte: { site: "À qui s’adresse le site ? Qui sont vos clients ?", _: "Qui va utiliser l’outil au quotidien ?" }, relance: { site: "Plutôt des particuliers ou des entreprises ? D’où viennent-ils ?", _: "Combien de personnes, et quel est leur rôle ?" } },
+  { id: "u2", theme: "utilisateurs", sec: "utilisateurs", ess: ["outil", "erp"], pour: ["outil", "erp"], court: "Nombre d’utilisateurs et appareils", texte: "Combien de personnes l’utiliseront, et sur quel appareil : ordinateur, téléphone ou tablette ?", relance: "Plutôt au bureau ou sur le terrain ?" },
+  { id: "u5", theme: "utilisateurs", sec: "contraintes", ess: ["site"], pour: ["site"], court: "Langues", texte: "Dans quelles langues le site doit-il exister ?", relance: "Le français seulement, ou aussi l’allemand ou l’anglais ?" },
+  { id: "u3", theme: "utilisateurs", sec: "fonctionnalites", pour: ["outil", "erp"], court: "Droits d’accès", texte: "Tout le monde doit-il voir la même chose, ou certains accès sont-ils réservés ?" },
+  { id: "u4", theme: "utilisateurs", sec: "contraintes", court: "Aisance avec l’informatique", texte: { site: "Qui s’occupera du site chez vous, et êtes-vous à l’aise avec l’informatique ?", _: "Les personnes qui l’utiliseront sont-elles à l’aise avec l’informatique ?" } },
+  { id: "a1", theme: "actuel", sec: "processus", ess: true, court: "Fonctionnement actuel", texte: { site: "Comment vos clients vous trouvent-ils et vous contactent-ils aujourd’hui ?", _: "Comment ça se passe aujourd’hui, étape par étape ?" }, relance: "Pouvez-vous me raconter la dernière fois, du début à la fin ?" },
+  { id: "a2", theme: "actuel", sec: "actuel", ess: ["outil", "erp", "autre"], court: "Outils utilisés", texte: "Quels outils utilisez-vous aujourd’hui : papier, Excel, logiciel, WhatsApp ?", relance: "Lequel utilisez-vous le plus souvent, et qu’est-ce qui coince avec ?" },
+  { id: "a3", theme: "actuel", sec: "actuel", ess: ["site"], pour: ["site"], court: "Présence en ligne actuelle", texte: "Avez-vous déjà un site, un nom de domaine ou une fiche Google ?", relance: "Qui y a accès aujourd’hui, et où est-il hébergé ?" },
+  { id: "a4", theme: "actuel", sec: "actuel", court: "Temps passé", texte: "Qui s’occupe de ces tâches aujourd’hui, et combien de temps cela prend-il par semaine ?" },
+  { id: "d1", theme: "difficultes", sec: "difficultes", ess: true, court: "Difficulté principale", texte: "Qu’est-ce qui vous fait perdre le plus de temps ou d’argent aujourd’hui ?", relance: "Pouvez-vous me donner un exemple récent ?" },
+  { id: "d2", theme: "difficultes", sec: "difficultes", court: "Erreurs ou oublis fréquents", texte: "Y a-t-il des erreurs ou des oublis qui reviennent souvent ?" },
+  { id: "d3", theme: "difficultes", sec: "actuel", court: "Solutions déjà essayées", texte: "Avez-vous déjà essayé une autre solution ? Pourquoi n’a-t-elle pas convenu ?" },
+  { id: "b1", theme: "besoins", sec: "besoins", ess: true, court: "Indispensable", texte: { site: "Quelles informations doivent absolument figurer sur le site ?", _: "Qu’est-ce que l’outil doit absolument faire ?" }, relance: "Si on ne livrait qu’une seule chose au départ, ce serait laquelle ?" },
+  { id: "b5", theme: "besoins", sec: "contraintes", ess: ["site"], pour: ["site"], court: "Textes, photos et logo", texte: "Qui fournit les textes, les photos et le logo ? Sont-ils prêts ?", relance: "Qu’est-ce qui manque encore, et qui peut s’en occuper ?" },
+  { id: "b2", theme: "besoins", sec: "besoins", court: "Souhaitable plus tard", texte: "Qu’est-ce qui serait bien d’avoir, mais peut attendre ?" },
+  { id: "b3", theme: "besoins", sec: "fonctionnalites", pour: ["site"], court: "Pages", texte: "Combien de pages imaginez-vous, et lesquelles ?" },
+  { id: "b4", theme: "besoins", sec: "fonctionnalites", pour: ["site"], court: "Réservation ou formulaire", texte: "Faut-il une prise de rendez-vous, une réservation ou un formulaire de contact ?" },
+  { id: "b6", theme: "besoins", sec: "fonctionnalites", pour: ["outil", "erp"], court: "Documents et exports", texte: "Avez-vous besoin de documents ou d’exports : PDF, factures, listes, statistiques ?" },
+  { id: "b7", theme: "besoins", sec: "fonctionnalites", pour: ["outil", "erp"], court: "Rappels et notifications", texte: "Faut-il des rappels ou des notifications, par e-mail ou par SMS ?" },
+  { id: "b8", theme: "besoins", sec: "besoins", court: "Exemples appréciés", texte: "Avez-vous vu un outil ou un site qui vous plaît ? Qu’est-ce qui vous plaît dedans ?" },
+  { id: "n1", theme: "donnees", sec: "donnees", ess: ["outil", "erp"], pour: ["outil", "erp"], court: "Informations à gérer", texte: "Quelles informations voulez-vous enregistrer : clients, commandes, stocks, heures ?", relance: "Pouvez-vous me montrer un exemple de fiche ou de tableau actuel ?" },
+  { id: "n2", theme: "donnees", sec: "donnees", ess: ["outil", "erp"], pour: ["outil", "erp"], court: "Données à reprendre", texte: "Avez-vous des données existantes à reprendre, dans un fichier Excel ou un ancien logiciel ?", relance: "Sous quelle forme, et combien de lignes environ ?" },
+  { id: "n3", theme: "donnees", sec: "donnees", ess: ["outil", "erp"], court: "Liens avec d’autres outils", texte: "Faut-il relier le projet à d’autres outils : comptabilité, agenda, paiement, e-mail ?", relance: "Lesquels exactement, et quelles informations doivent passer de l’un à l’autre ?" },
+  { id: "n4", theme: "donnees", sec: "contraintes", court: "Données sensibles", texte: "Y a-t-il des données personnelles ou sensibles à protéger ?" },
+  { id: "k1", theme: "contraintes", sec: "delais", ess: true, court: "Délai souhaité", texte: "Y a-t-il une date importante à respecter ? Pourquoi cette date ?", relance: "Que se passe-t-il si cette date n’est pas tenue ?" },
+  { id: "k2", theme: "contraintes", sec: "delais", ess: true, court: "Budget", texte: "Quel budget avez-vous prévu pour ce projet ?", relance: "Plutôt un montant en une fois, ou un montant par mois ?" },
+  { id: "k4", theme: "contraintes", sec: "contraintes", court: "Qui décide", texte: "Qui valide les décisions de votre côté ?" },
+  { id: "k3", theme: "contraintes", sec: "contraintes", court: "Règles à respecter", texte: "Y a-t-il des règles ou des contraintes à respecter : légales, techniques, image de marque ?" },
+  { id: "k5", theme: "contraintes", sec: "contraintes", court: "Suivi après la livraison", texte: "Qui s’occupera des mises à jour une fois le projet livré ?" },
+  { id: "p1", theme: "priorites", sec: "priorites", ess: true, court: "Priorité numéro un", texte: "Parmi tout ce qu’on a dit, qu’est-ce qui est le plus important pour vous ?", relance: "Et en deuxième position ?" },
+  { id: "p2", theme: "priorites", sec: "criteres", ess: true, court: "Critère de réussite", texte: "Dans six mois, à quoi verrez-vous que le projet est réussi ?", relance: "Peut-on le mesurer ? Par exemple du temps gagné ou des demandes en plus." },
+  { id: "p3", theme: "priorites", sec: "criteres", court: "Ce qu’il faut éviter", texte: "Qu’est-ce qui serait un échec pour vous ?" },
+  { id: "p4", theme: "priorites", sec: "etapes", ess: true, court: "Suite convenue", texte: "Qu’avons-nous convenu pour la suite ?", aide: "À remplir en fin d’entretien : qui fait quoi, et pour quand." },
+];
+/* Une question adaptée au métier du client, si on le reconnaît */
+const METIERS_CDC = [
+  [/restau|cafe|bar\b|hotel|traiteur|boulang|patiss|pizz/, { id: "m1", theme: "actuel", sec: "processus", court: "Réservations, carte et commandes", texte: "Comment gérez-vous aujourd’hui les réservations, la carte et les commandes ?" }],
+  [/coiff|barb|beaut|esthet|ongl|massage|sante|physio|cabinet|dent|medec|therap|osteo|spa\b/, { id: "m2", theme: "actuel", sec: "processus", court: "Prise de rendez-vous", texte: "Comment vos clients prennent-ils rendez-vous aujourd’hui, et que se passe-t-il en cas d’annulation ?" }],
+  [/menuis|electri|sanitaire|plomb|peint|macon|charpent|chantier|batiment|artisan|assech|carrel|toit|paysag|jardin|garage|carross/, { id: "m3", theme: "actuel", sec: "processus", court: "Devis et suivi des interventions", texte: "Comment préparez-vous vos devis, et comment suivez-vous vos chantiers ou interventions ?" }],
+  [/commerce|boutique|magasin|shop|epicer|fleur|librair/, { id: "m4", theme: "besoins", sec: "fonctionnalites", court: "Vente en ligne", texte: "Voulez-vous vendre en ligne, ou seulement présenter vos produits ?" }],
+  [/vin\b|vins|cave|vigne|viti|agric|domaine/, { id: "m5", theme: "actuel", sec: "processus", court: "Canaux de vente", texte: "Comment vendez-vous vos produits aujourd’hui : à la cave, sur commande, dans des salons ?" }],
+];
+const varianteCdc = (v, type) => (v && typeof v === "object" ? v[type] || (type === "erp" && v.outil) || v._ : v) || "";
+const essCdc = (q, type) => q.ess === true || (Array.isArray(q.ess) && q.ess.includes(type));
+const pourCdc = (q, type) => !q.pour || type === "autre" || q.pour.includes(type);
+function metierCdc(c) { const s = sansAccent([c?.secteur, c?.nom].join(" ")); const m = METIERS_CDC.find(([re]) => re.test(s)); return m ? { ...m[1], ess: true } : null; }
+const banqueCdc = (c) => [...QUESTIONS_CDC, ...(metierCdc(c) ? [metierCdc(c)] : [])];
+function typeProbableCdc(c) {
+  const pr = db.projets.filter((p) => p.client_id === c.id);
+  const offres = pr.map((p) => parId("offres", p.offre_id)?.nom || "").join(" ");
+  if (/erp|dashboard/i.test(offres)) return "erp";
+  if (pr.some((p) => p.type === "outil") || /outil/i.test(offres)) return "outil";
+  if (pr.length) return "site";
+  return "autre";
+}
+const minusculeCdc = (s) => /^[A-Z]{2}/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1);
+/* Ce que l'entretien découverte a déjà appris, à montrer sous la bonne question (jamais recopié dans la réponse) */
+function indicesCdc(c, objectif) {
+  const r = (absente("entretiens") ? null : entretiensDe(c.id)[0])?.reponses || {};
+  const liste = (v, autre) => [].concat(v || []).map((x) => (x === "Autre" ? autre || "" : x)).filter(Boolean).join(", ");
+  const outils = [liste(r.outils, r.outils_autre), r.logiciel].filter(Boolean).join(", ");
+  const i = {};
+  if (objectif) i.c2 = "Noté avant l’entretien : " + objectif;
+  if (r.ideal) i.b1 = "Outil idéal cité à l’entretien découverte : " + r.ideal;
+  if (outils) i.a2 = "Cités à l’entretien découverte : " + outils;
+  if (r.site) i.a3 = "Entretien découverte : " + r.site.toLowerCase();
+  if (r.heures) i.a4 = "Estimation à l’entretien découverte : " + r.heures.toLowerCase() + " par semaine";
+  if ((r.taches || []).length) i.d1 = "Cité à l’entretien découverte : " + liste(r.taches, r.taches_autre).toLowerCase();
+  if (r.agace) i.d2 = "Ce qui l’agaçait : " + r.agace;
+  if (r.pourquoi_pas) i.d3 = "Entretien découverte : " + r.pourquoi_pas;
+  if (r.vaut || r.paie) i.k2 = "Entretien découverte : " + [r.paie && "paie déjà " + minusculeCdc(r.paie) + " par mois", r.vaut && "temps gagné estimé à " + minusculeCdc(r.vaut) + " par mois"].filter(Boolean).join(", ");
+  if (r.decide) i.k4 = "Entretien découverte : " + (r.decide === "Autre" ? r.decide_autre || "autre" : r.decide).toLowerCase();
+  return i;
+}
+function nouvelleQuestionCdc(q, type, indices = {}) {
+  return { id: q.id, theme: q.theme, sec: q.sec, ess: essCdc(q, type), court: q.court, texte: varianteCdc(q.texte, type), relance: varianteCdc(q.relance, type), aide: indices[q.id] || q.aide || "", reponse: "", clarifier: false, modifiee: false };
+}
+function questionsCdc(c, type, objectif) {
+  const ind = indicesCdc(c, objectif);
+  return banqueCdc(c).filter((q) => pourCdc(q, type) && essCdc(q, type)).map((q) => nouvelleQuestionCdc(q, type, ind))
+    .sort((a, b) => THEMES_CDC.findIndex(([k]) => k === a.theme) - THEMES_CDC.findIndex(([k]) => k === b.theme));
+}
+const suggestionsCdc = (x) => { const c = parId("clients", x.client_id), pris = new Set(x.questions.map((q) => q.id)); return banqueCdc(c).filter((q) => pourCdc(q, x.type_projet) && !pris.has(q.id)).map((q) => nouvelleQuestionCdc(q, x.type_projet, indicesCdc(c || {}, x.objectif))); };
+const cahiersDe = (clientId) => db.cahiers_charges.filter((x) => x.client_id === clientId).sort((a, b) => String(b.modifie_le).localeCompare(String(a.modifie_le)));
+const repondue = (q) => String(q.reponse || "").trim() !== "";
+const manquantesCdc = (x) => x.questions.filter((q) => q.ess && !repondue(q) && !q.clarifier);
+const aClarifierCdc = (x) => x.questions.filter((q) => q.clarifier);
+const themesActifsCdc = (x) => THEMES_CDC.filter(([k]) => x.questions.some((q) => q.theme === k));
+const NUM_ETAPE_CDC = { preparation: 2, entretien: 3, redaction: 4, termine: 4 };
+/* Réponse floue : très courte ou hésitante. On propose alors la question de relance. */
+const FLOU_CDC = /(je )?(ne )?sais pas|peut[- ]?etre|on verra|a voir|pas sur|aucune idee|plus ou moins|ca depend|bof|je pense|normalement|\?\s*$/;
+function relanceCdc(q) {
+  if (!q.ess || !repondue(q)) return "";
+  const r = sansAccent(q.reponse.trim());
+  if (r.length >= 18 && !FLOU_CDC.test(r)) return "";
+  return q.relance || "Pouvez-vous me donner un exemple concret ?";
+}
+
+/* ---------- Enregistrement automatique (une requête au plus toutes les 0,7 s) ---------- */
+const attenteCdc = { id: null, patch: {}, minuterie: 0 };
+function etatCdc(texte, erreur) { const el = $("#cdc-etat"); if (el) { el.textContent = texte; el.classList.toggle("erreur", !!erreur); } }
+function sauverCdc(x, patch) {
+  Object.assign(x, patch, { modifie_le: new Date().toISOString() });
+  if (attenteCdc.id && attenteCdc.id !== x.id) envoyerCdc();
+  attenteCdc.id = x.id; Object.assign(attenteCdc.patch, patch);
+  etatCdc("Enregistrement...");
+  clearTimeout(attenteCdc.minuterie);
+  attenteCdc.minuterie = setTimeout(envoyerCdc, 700);
+}
+async function envoyerCdc() {
+  clearTimeout(attenteCdc.minuterie);
+  const { id, patch } = attenteCdc;
+  if (!id || !Object.keys(patch).length) return true;
+  attenteCdc.patch = {};
+  const { error } = await sb.from("cahiers_charges").update(patch).eq("id", id);
+  if (error) {
+    if (attenteCdc.id === id) attenteCdc.patch = { ...patch, ...attenteCdc.patch };
+    etatCdc("Pas enregistré, vérifie la connexion", true); toast(msgErreur(error), "erreur"); return false;
+  }
+  if (!Object.keys(attenteCdc.patch).length) etatCdc("Enregistré");
+  return true;
+}
+window.addEventListener("hashchange", envoyerCdc);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") envoyerCdc(); });
+
+/* ---------- Pages ---------- */
+function pageCahiers(id) {
+  if (absente("cahiers_charges")) return `<div class="entete"><div><h1>Entretiens et cahier des charges</h1></div></div><div class="message info">La table des cahiers des charges n’existe pas encore. Lance le fichier supabase/019_cahiers_des_charges.sql dans Supabase (SQL Editor), puis recharge la page.</div>`;
+  if (!id) return listeCdc();
+  if (id === "nouveau" || id.startsWith("client-")) return choixClientCdc(id.startsWith("client-") ? id.slice(7) : "");
+  const x = parId("cahiers_charges", id);
+  if (!x) return '<div class="vide-liste">Cahier des charges introuvable. <a href="#/cahiers">Retour à la liste</a></div>';
+  return vueCdc(x);
+}
+function ligneCdc(x, avecClient) {
+  const n = x.questions.filter(repondue).length;
+  return `<div class="ligne-item cliquable" data-href="#/cahiers/${x.id}"><span class="icone-doc">${icone("cahier")}</span><div class="corps">
+    <div class="titre">${esc(avecClient ? nomClient(x.client_id) : x.titre)}</div>
+    <div class="meta">${badge("etapeCdc", x.etape)} ${esc(nomTypeCdc(x.type_projet))} · ${n} réponse${n > 1 ? "s" : ""} sur ${x.questions.length} · modifié le ${dateFr(x.modifie_le)}</div></div>
+    <a class="btn discret mini" href="#/cahiers/${x.id}">${x.etape === "termine" ? "Ouvrir" : "Reprendre"}</a></div>`;
+}
+function listeCdc() {
+  const tous = [...db.cahiers_charges].sort((a, b) => String(b.modifie_le).localeCompare(String(a.modifie_le)));
+  const enCours = tous.filter((x) => x.etape !== "termine"), finis = tous.filter((x) => x.etape === "termine");
+  return `
+  <div class="entete"><div><h1>Entretiens et cahier des charges</h1>
+      <div class="sous-titre">Prépare l’entretien, note les réponses, et repars avec un cahier des charges clair. Tout est rangé dans la fiche du client.</div></div>
+    <div class="boutons"><a class="btn primaire" href="#/cahiers/nouveau">${icone("plus")}Nouveau cahier des charges</a></div></div>
+  ${tous.length ? `<div class="grille" style="max-width:860px">
+    ${enCours.length ? `<section class="carte"><header><h2>En cours <span class="muted petit">${enCours.length}</span></h2></header>${enCours.map((x) => ligneCdc(x, true)).join("")}</section>` : ""}
+    ${finis.length ? `<section class="carte"><header><h2>Terminés <span class="muted petit">${finis.length}</span></h2></header>${finis.map((x) => ligneCdc(x, true)).join("")}</section>` : ""}</div>`
+  : `<section class="carte cdc-accueil"><h2>Comment ça marche</h2>
+    <ol class="cdc-explication">
+      <li><b>Choisis le client.</b> Le document sera rangé dans sa fiche.</li>
+      <li><b>Prépare les questions.</b> Le guide propose les questions essentielles, tu les ajustes.</li>
+      <li><b>Mène l’entretien.</b> Note les réponses, le guide te dit ce qui reste à demander.</li>
+      <li><b>Relis le cahier des charges.</b> Il est rédigé à partir de tes notes, sans rien inventer.</li>
+    </ol>
+    <a class="btn primaire" href="#/cahiers/nouveau">${icone("plus")}Commencer</a></section>`}`;
+}
+function etapesCdc(n, x) {
+  const noms = ["Client", "Questions", "Entretien", "Cahier des charges"], cles = [null, "preparation", "entretien", "redaction"];
+  return `<ol class="cdc-etapes" aria-label="Progression">${noms.map((nom, i) => {
+    const k = i + 1, etat = k < n ? "fait" : k === n ? "actif" : "";
+    const dedans = `<span class="rond">${k < n ? "✓" : k}</span><span class="nom">${nom}</span>`;
+    const lien = x && k > 1 && k !== n;
+    return `<li class="${etat}"${k === n ? ' aria-current="step"' : ""}>${lien ? `<button type="button" data-cdc="etape" data-etape="${cles[i]}" title="Aller à l’étape ${esc(nom)}">${dedans}</button>` : `<span class="pas">${dedans}</span>`}</li>`;
+  }).join("")}</ol>`;
+}
+
+/* Étape 1 : choisir le client */
+function choixClientCdc(clientId) {
+  const clients = [...db.clients].sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+  return `
+  <div class="fil"><a href="#/cahiers">Entretiens et cahier des charges</a></div>
+  <div class="entete"><div><h1>Nouveau cahier des charges</h1><div class="sous-titre">Quatre étapes courtes. Tout est enregistré au fur et à mesure.</div></div></div>
+  <div class="cdc" id="cdc" data-vue="client">
+    ${etapesCdc(1)}
+    <section class="carte"><header><h2>Pour quel client ?</h2></header>
+      <p class="cdc-consigne">Choisis l’entreprise. L’entretien et le document seront rangés dans sa fiche.</p>
+      ${clients.length ? `<input type="search" class="cdc-recherche" id="cdc-recherche" placeholder="Rechercher un client" aria-label="Rechercher un client" autocomplete="off">
+      <div class="choix-membres cdc-clients" id="cdc-clients">${clients.map((c) => `<button type="button" data-cdc="client" data-id="${c.id}" aria-pressed="${c.id === clientId}" data-nom="${esc(sansAccent(c.nom + " " + (c.localite || "") + " " + (c.secteur || "")))}">
+        <span style="min-width:0"><b>${esc(c.nom)}</b><span class="muted petit" style="display:block">${esc([c.secteur, c.localite].filter(Boolean).join(" · ") || libelle("statutClient", c.statut))}</span></span>
+        ${cahiersDe(c.id).some((x) => x.etape !== "termine") ? '<span class="badge t-bleu" style="margin-left:auto">En cours</span>' : ""}</button>`).join("")}</div>
+      <p class="muted petit" id="cdc-aucun" hidden style="margin:10px 0 0">Aucun client ne correspond.</p>`
+      : `<div class="vide-liste">Le répertoire est vide.<br><button class="btn primaire" data-action="nouveauClient">${icone("plus")}Ajouter un client</button></div>`}
+      <p class="muted petit" style="margin:12px 0 0">Le client n’est pas dans la liste ? <button type="button" class="lien-btn" data-action="nouveauClient">Ajoute-le d’abord</button>, puis reviens ici.</p>
+    </section>
+    <section class="carte" id="cdc-projet" hidden><header><h2>Quel type de projet ?</h2></header>
+      <p class="cdc-consigne">Les questions seront adaptées. Si tu ne sais pas encore, choisis « Pas encore défini ».</p>
+      <div id="cdc-encours"></div>
+      <div class="choix-multiples cdc-types">${TYPES_CDC.map(([k, l]) => `<label><input type="radio" name="cdc-type" value="${k}"> ${esc(l)}</label>`).join("")}</div>
+      <div class="champ" style="margin-top:16px"><label for="cdc-objectif">L’objectif du projet en une phrase <span class="muted">(facultatif)</span></label>
+        <input id="cdc-objectif" type="text" placeholder="Ex. moins de temps passé sur les devis" style="width:100%"></div>
+    </section>
+    <div class="ent-pied"><a class="btn" href="#/cahiers">Annuler</a><span class="espace"></span>
+      <button type="button" class="btn primaire" data-cdc="creer" disabled>Préparer les questions${icone("fleche")}</button></div>
+  </div>`;
+}
+
+/* Étapes 2 à 4 */
+function vueCdc(x) {
+  const c = parId("clients", x.client_id);
+  const n = NUM_ETAPE_CDC[vueEtapeCdc[x.id] || x.etape] || 2;
+  const corps = n === 2 ? prepCdc(x, c) : n === 3 ? entretienCdc(x) : x.document ? documentCdc(x, c) : recapCdc(x);
+  return `
+  <div class="fil"><a href="#/cahiers">Entretiens et cahier des charges</a>${c ? ` · <a href="#/clients/${c.id}">${esc(c.nom)}</a>` : ""}</div>
+  <div class="entete"><div><h1>${esc(c?.nom || "Client supprimé")}</h1><div class="sous-titre">${esc(x.titre)} · ${esc(nomTypeCdc(x.type_projet))}</div></div>
+    <div class="boutons"><button type="button" class="btn danger mini" data-cdc="supprimerCdc" data-id="${x.id}">Supprimer</button></div></div>
+  <div class="cdc" id="cdc" data-id="${x.id}" data-vue="${n}">${etapesCdc(n, x)}${corps}</div>`;
+}
+function connuCdc(c, x) {
+  const e = absente("entretiens") ? null : entretiensDe(c.id)[0];
+  const lignes = [["Métier", c.secteur], ["Localité", c.localite], ["Contact", c.contact], ["Objectif noté", x.objectif], ["Entretien découverte", e && "le " + dateFr(e.date)], ["Notes de la fiche", c.notes]].filter(([, v]) => v);
+  if (!lignes.length) return "";
+  return `<details class="carte cdc-connu"><summary>Ce qu’on sait déjà sur ${esc(c.nom)}</summary><dl class="infos" style="margin-top:12px">${lignes.map(([k, v]) => `<dt>${esc(k)}</dt><dd class="texte-libre">${esc(v)}</dd>`).join("")}</dl>
+    <p class="muted petit" style="margin:12px 0 0">Ces informations apparaissent en petit sous les questions concernées, pour t’aider à rebondir.</p></details>`;
+}
+function prepCdc(x, c) {
+  const sugg = suggestionsCdc(x);
+  const ligne = (q) => `<div class="cdc-q" data-q="${esc(q.id)}"><div class="corps"><textarea rows="1" data-champ="texte" aria-label="Question" placeholder="Écris la question">${esc(q.texte)}</textarea>${q.aide ? `<small>${esc(q.aide)}</small>` : ""}</div>
+    <button type="button" class="icone-btn" data-cdc="supprimerQ" aria-label="Supprimer cette question" title="Supprimer cette question">×</button></div>`;
+  return `${c ? connuCdc(c, x) : ""}
+  <p class="cdc-consigne">Voici les questions essentielles, dans l’ordre de l’entretien. Clique sur une question pour la reformuler, supprime ce qui ne sert pas, ajoute ce qui manque.</p>
+  ${THEMES_CDC.map(([k, titre, but]) => {
+    const qs = x.questions.filter((q) => q.theme === k), s = sugg.filter((q) => q.theme === k);
+    return `<section class="carte cdc-theme" data-theme="${k}"><header><h2>${esc(titre)}</h2><span class="muted petit">${qs.length} question${qs.length > 1 ? "s" : ""}</span></header>
+      <p class="ent-pourquoi">${esc(but)}</p>
+      <div class="cdc-questions">${qs.map(ligne).join("") || '<p class="muted petit" style="margin:0 0 8px">Aucune question pour ce thème.</p>'}</div>
+      <button type="button" class="btn discret mini" data-cdc="ajouterQ" data-theme="${k}">${icone("plus")}Ajouter une question</button>
+      ${s.length ? `<details class="cdc-sugg"><summary>Autres questions possibles (${s.length})</summary>${s.map((q) => `<div class="cdc-sugg-ligne"><span>${esc(q.texte)}</span><button type="button" class="btn mini" data-cdc="suggestion" data-q="${esc(q.id)}">${icone("plus")}Ajouter</button></div>`).join("")}</details>` : ""}
+    </section>`;
+  }).join("")}
+  <div class="ent-pied"><span class="cdc-etat" id="cdc-etat">${x.questions.length} questions prêtes</span><span class="espace"></span>
+    <button type="button" class="btn primaire" data-cdc="etape" data-etape="entretien">Commencer l’entretien${icone("fleche")}</button></div>`;
+}
+const themeCdc = {}, vueEtapeCdc = {};
+function compteTheme(x, k) { const qs = x.questions.filter((q) => q.theme === k); return [qs.filter((q) => repondue(q) || q.clarifier).length, qs.length]; }
+function resteCdc(x) {
+  const m = manquantesCdc(x);
+  return `<span>${m.length ? `Reste à demander : <b>${m.length}</b> question${m.length > 1 ? "s" : ""} importante${m.length > 1 ? "s" : ""}` : "Les questions importantes ont toutes une réponse"}</span>`;
+}
+function entretienCdc(x) {
+  const themes = themesActifsCdc(x);
+  const i = Math.min(themeCdc[x.id] || 0, themes.length);
+  const onglets = `<div class="cdc-themes" role="group" aria-label="Thèmes de l’entretien">${themes.map(([k, titre], j) => {
+    const [f, t] = compteTheme(x, k);
+    return `<button type="button" data-cdc="theme" data-i="${j}" aria-pressed="${j === i}" class="${f === t ? "complet" : ""}">${esc(titre)} <span class="compte" data-compte="${k}">${f}/${t}</span></button>`;
+  }).join("")}<button type="button" data-cdc="theme" data-i="${themes.length}" aria-pressed="${i === themes.length}">${icone("crayon")}Notes</button></div>`;
+  let carte;
+  if (i < themes.length) {
+    const [k, titre, but] = themes[i];
+    carte = `<section class="carte"><header><h2><span class="ent-num">${i + 1} / ${themes.length}</span> ${esc(titre)}</h2></header><p class="ent-pourquoi">${esc(but)}</p>
+      ${x.questions.filter((q) => q.theme === k).map((q) => {
+        const rel = relanceCdc(q);
+        return `<div class="cdc-rep" data-q="${esc(q.id)}"><label for="r-${esc(q.id)}">${esc(q.texte)}</label>${q.aide ? `<small class="cdc-aide">${esc(q.aide)}</small>` : ""}
+          <textarea id="r-${esc(q.id)}" data-champ="reponse" rows="3" placeholder="Note la réponse, avec ses mots">${esc(q.reponse)}</textarea>
+          <div class="cdc-rep-pied"><button type="button" class="cdc-drapeau" data-cdc="clarifier" aria-pressed="${!!q.clarifier}" title="Le client ne sait pas encore, ou la réponse est à vérifier">À clarifier</button>
+            <p class="cdc-relance"${rel ? "" : " hidden"}><b>Relance possible</b><span>« ${esc(rel)} »</span></p></div></div>`;
+      }).join("")}
+      <button type="button" class="btn discret mini" data-cdc="ajouterQ" data-theme="${k}" style="margin-top:10px">${icone("plus")}Ajouter une question</button>
+      <div class="cdc-nav">${i > 0 ? `<button type="button" class="btn" data-cdc="theme" data-i="${i - 1}">${icone("gauche")}Thème précédent</button>` : "<span></span>"}
+        <button type="button" class="btn" data-cdc="theme" data-i="${i + 1}">${i + 1 < themes.length ? "Thème suivant" : "Notes libres"}${icone("droite")}</button></div></section>`;
+  } else {
+    carte = `<section class="carte cdc-notes"><header><h2>Notes libres</h2></header><p class="ent-pourquoi">Tout ce qui ne rentre pas dans les questions : une remarque, un nom, une idée. Ces notes sont reprises telles quelles dans le document.</p>
+      <textarea data-champ="notes" rows="9" aria-label="Notes libres" placeholder="Écris ici tout ce qui te semble utile">${esc(x.notes || "")}</textarea>
+      <div class="cdc-nav">${themes.length ? `<button type="button" class="btn" data-cdc="theme" data-i="${themes.length - 1}">${icone("gauche")}Thème précédent</button>` : "<span></span>"}</div></section>`;
+  }
+  return `${onglets}${carte}
+  <div class="cdc-reste carte" id="cdc-reste" hidden></div>
+  <div class="ent-pied"><button type="button" class="btn discret" data-cdc="reste" id="cdc-reste-btn">${resteCdc(x)}</button><span class="espace"></span><span class="cdc-etat" id="cdc-etat"></span>
+    <button type="button" class="btn primaire" data-cdc="etape" data-etape="redaction"><span>Terminer<span class="cache-mobile"> l’entretien</span></span>${icone("fleche")}</button></div>`;
+}
+function listeResteCdc(x) {
+  const m = manquantesCdc(x);
+  const themes = themesActifsCdc(x);
+  if (!m.length) return '<p class="muted petit" style="margin:0">Rien d’important ne manque. Tu peux terminer l’entretien quand tu veux.</p>';
+  return `<header><h2>Ce qui reste à demander</h2><button type="button" class="icone-btn" data-cdc="reste" aria-label="Fermer">×</button></header>${m.map((q) => {
+    const j = themes.findIndex(([k]) => k === q.theme);
+    return `<button type="button" class="cdc-reste-ligne" data-cdc="aller" data-i="${j}" data-q="${esc(q.id)}"><span class="muted petit">${esc(themes[j]?.[1] || "")}</span>${esc(q.texte)}</button>`;
+  }).join("")}`;
+}
+function recapCdc(x) {
+  const m = manquantesCdc(x), cl = aClarifierCdc(x), n = x.questions.filter(repondue).length;
+  const liste = (qs) => `<ul class="cdc-manque">${qs.map((q) => `<li>${esc(q.texte)}</li>`).join("")}</ul>`;
+  return `<section class="carte"><header><h2>Avant de rédiger</h2></header>
+    <p class="cdc-consigne">${n} réponse${n > 1 ? "s" : ""} notée${n > 1 ? "s" : ""} sur ${x.questions.length} question${x.questions.length > 1 ? "s" : ""}${x.notes ? ", plus tes notes libres" : ""}.</p>
+    ${m.length ? `<h3 style="margin-top:16px">Il manque ${m.length} information${m.length > 1 ? "s" : ""} importante${m.length > 1 ? "s" : ""}</h3>${liste(m)}` : ""}
+    ${cl.length ? `<h3 style="margin-top:16px">À clarifier avec le client</h3>${liste(cl)}` : ""}
+    ${m.length || cl.length ? `<p class="muted petit">Tu peux compléter maintenant, ou continuer : ces points apparaîtront comme « Non renseigné » ou « À clarifier » dans le document.</p>`
+      : '<div class="message ok" style="margin-top:12px">Toutes les questions importantes ont une réponse.</div>'}
+  </section>
+  <div class="ent-pied">${m.length || cl.length ? `<button type="button" class="btn" data-cdc="completer">${icone("gauche")}<span>Compléter<span class="cache-mobile"> mes réponses</span></span></button>` : `<button type="button" class="btn" data-cdc="etape" data-etape="entretien">${icone("gauche")}<span>Revoir<span class="cache-mobile"> les réponses</span></span></button>`}<span class="espace"></span>
+    <button type="button" class="btn primaire" data-cdc="generer">${m.length || cl.length ? "Continuer et rédiger" : "Rédiger le cahier des charges"}${icone("fleche")}</button></div>`;
+}
+function documentCdc(x, c) {
+  const fini = x.etape === "termine";
+  return `${fini ? `<div class="message ok">Enregistré dans la fiche de <a href="#/clients/${x.client_id}">${esc(c?.nom || "ce client")}</a>. Tu peux encore le modifier : les changements sont enregistrés automatiquement.</div>`
+    : '<div class="message info">Relis et corrige le texte directement. « Non renseigné » et « À clarifier » signalent ce qui manque : rien n’a été ajouté qui ne vienne pas de tes notes.</div>'}
+  <section class="carte cdc-doc"><header><h2>Cahier des charges</h2><div class="actions-carte">
+      <button type="button" class="btn mini" data-cdc="imprimer">${icone("pdf")}Imprimer ou PDF</button>
+      <button type="button" class="btn discret mini" data-cdc="regenerer" title="Réécrire le document à partir des réponses">Recréer</button></div></header>
+    ${x.document.map((s, i) => `<div class="cdc-section" data-s="${i}"><input type="text" data-champ="titre" value="${esc(s.titre)}" aria-label="Titre de la section">
+      <textarea data-champ="texte" rows="3" aria-label="${esc(s.titre)}">${esc(s.texte)}</textarea></div>`).join("")}
+  </section>
+  <div class="ent-pied"><button type="button" class="btn" data-cdc="etape" data-etape="entretien">${icone("gauche")}<span><span class="cache-mobile">Revoir les </span>réponses</span></button><span class="espace"></span><span class="cdc-etat" id="cdc-etat"></span>
+    ${fini ? `<a class="btn primaire" href="#/clients/${x.client_id}">Fiche client${icone("fleche")}</a>` : `<button type="button" class="btn primaire" data-cdc="terminer"><span>Enregistrer<span class="cache-mobile"> le cahier des charges</span></span></button>`}</div>`;
+}
+
+/* ---------- Rédaction du document : uniquement à partir des réponses ---------- */
+function genererDocCdc(x) {
+  const c = parId("clients", x.client_id) || {};
+  const NR = "Non renseigné", AC = "À clarifier";
+  const fil = (t) => String(t).trim().split(/\n+/).map((l) => l.trim()).filter(Boolean).join("\n  ");
+  const libelleQ = (q) => (q.modifiee || !q.court ? q.texte.replace(/\s*\?\s*$/, "") : q.court);
+  const ligneQ = (q) => `- ${libelleQ(q)} : ${repondue(q) ? fil(q.reponse) + (q.clarifier ? " (à clarifier)" : "") : q.clarifier ? AC : NR}`;
+  const parSection = {};
+  for (const q of x.questions) (parSection[q.sec] ||= []).push(q);
+  const texte = {};
+  texte.presentation = [["Entreprise", c.nom], ["Métier", c.secteur], ["Localité", c.localite], ["Personne de contact", c.contact], ["Type de projet", x.type_projet === "autre" ? "" : nomTypeCdc(x.type_projet)], ["Date de l’entretien", x.date_entretien && dateFr(x.date_entretien)]]
+    .map(([k, v]) => `- ${k} : ${v || NR}`).join("\n");
+  for (const [k] of SECTIONS_CDC) if (!["presentation", "notes", "clarifier", "etapes"].includes(k)) texte[k] = (parSection[k] || []).map(ligneQ).join("\n");
+  if (x.objectif) texte.objectifs = [`- Objectif noté avant l’entretien : ${x.objectif}`, texte.objectifs].filter(Boolean).join("\n");
+  texte.notes = x.notes ? x.notes.trim() : "";
+  const points = [...manquantesCdc(x), ...aClarifierCdc(x)].filter((q) => q.sec !== "etapes");
+  texte.clarifier = points.length ? points.map((q) => `- ${q.texte}${repondue(q) ? ` (réponse notée : ${fil(q.reponse)})` : ""}`).join("\n") : "Aucun point en suspens.";
+  const suite = (parSection.etapes || []).filter(repondue);
+  texte.etapes = [...suite.map((q) => `- ${libelleQ(q)} : ${fil(q.reponse)}`),
+    `- Faire relire ce cahier des charges à ${c.contact || "la personne de contact"} et le faire valider.`,
+    points.length ? `- Obtenir les réponses aux ${points.length} point${points.length > 1 ? "s" : ""} à clarifier.` : "",
+    "- Préparer la proposition et le devis sur cette base."].filter(Boolean).join("\n");
+  return SECTIONS_CDC.filter(([k]) => k !== "notes" || texte.notes).map(([k, titre]) => ({ cle: k, titre, texte: texte[k] || NR + "." }));
+}
+function texteEnHtmlCdc(t) {
+  const marque = (s) => esc(s).replace(/(Non renseigné|À clarifier|à clarifier)/g, '<span class="manque">$1</span>');
+  const blocs = []; let ul = null;
+  for (const brut of String(t || "").split("\n")) {
+    const l = brut.trimEnd();
+    if (/^\s*-\s+/.test(l)) { if (!ul) blocs.push((ul = [])); ul.push(marque(l.replace(/^\s*-\s+/, ""))); continue; }
+    if (ul && /^\s{2,}\S/.test(l)) { ul[ul.length - 1] += "<br>" + marque(l.trim()); continue; }
+    ul = null; if (l.trim()) blocs.push(`<p>${marque(l)}</p>`);
+  }
+  return blocs.map((b) => (Array.isArray(b) ? `<ul>${b.map((li) => `<li>${li}</li>`).join("")}</ul>` : b)).join("");
+}
+function imprimerCdc(x) {
+  const c = parId("clients", x.client_id), p = parametres();
+  const w = window.open("", "_blank");
+  if (!w) { toast("Le navigateur a bloqué la fenêtre d’impression. Autorise les fenêtres pour ce site.", "erreur"); return; }
+  const meta = [c?.nom, x.type_projet !== "autre" && nomTypeCdc(x.type_projet), x.date_entretien && "Entretien du " + dateFr(x.date_entretien), "Préparé par " + (p.raison_sociale || "NexusLab")].filter(Boolean).map(esc).join(" · ");
+  w.document.write(`<!doctype html><html lang="fr-CH"><head><meta charset="utf-8"><title>Cahier des charges, ${esc(c?.nom || "")}</title><style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #1D1D1F; max-width: 740px; margin: 40px auto; padding: 0 24px; font-size: 13.5px; line-height: 1.55; }
+    h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -0.02em; } .meta { color: #6E6E73; margin: 0 0 26px; padding-bottom: 16px; border-bottom: 2px solid #FF5F57; }
+    h2 { font-size: 15px; margin: 24px 0 8px; } ul { margin: 0; padding-left: 20px; } li { margin: 3px 0; } p { margin: 0 0 8px; } .manque { color: #C43A32; font-weight: 600; }
+    section { break-inside: avoid; } @page { margin: 18mm 16mm; }
+  </style></head><body><h1>Cahier des charges</h1><p class="meta">${meta}</p>${x.document.map((s) => `<section><h2>${esc(s.titre)}</h2>${texteEnHtmlCdc(s.texte)}</section>`).join("")}</body></html>`);
+  w.document.close(); w.focus();
+  setTimeout(() => w.print(), 300);
+}
+
+/* ---------- Interactions ---------- */
+const agrandir = (t) => { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; };
+/* Un cahier terminé le reste : revoir les réponses ne change que l'écran affiché, pas son statut. */
+async function allerEtapeCdc(x, etape, theme) {
+  if (theme != null) themeCdc[x.id] = theme;
+  if (x.etape === "termine") vueEtapeCdc[x.id] = etape;
+  else {
+    const patch = { etape };
+    if (etape === "entretien" && !x.date_entretien) patch.date_entretien = aujourdhui();
+    sauverCdc(x, patch);
+    await envoyerCdc();
+  }
+  rendre(); window.scrollTo(0, 0);
+}
+function insererQCdc(x, q) {
+  const ordre = THEMES_CDC.findIndex(([k]) => k === q.theme);
+  const apres = x.questions.map((y) => y.theme).lastIndexOf(q.theme);
+  const pos = apres >= 0 ? apres + 1 : x.questions.findIndex((y) => THEMES_CDC.findIndex(([k]) => k === y.theme) > ordre);
+  x.questions.splice(pos < 0 ? x.questions.length : pos, 0, q);
+}
+const questionLibreCdc = (theme, texte = "") => ({ id: "q" + Date.now().toString(36), theme, sec: THEMES_CDC.find(([k]) => k === theme)[3], ess: false, court: "", texte, relance: "", aide: "", reponse: "", clarifier: false, modifiee: true });
+function brancherCdc() {
+  const zone = $("#cdc");
+  if (!zone) return;
+  const x = parId("cahiers_charges", zone.dataset.id);
+  $$("textarea", zone).forEach(agrandir);
+
+  if (zone.dataset.vue === "client") {
+    let choisi = $('[data-cdc="client"][aria-pressed="true"]', zone)?.dataset.id || "";
+    const projet = $("#cdc-projet"), creer = $('[data-cdc="creer"]', zone);
+    const choisir = (id) => {
+      choisi = id;
+      $$('[data-cdc="client"]', zone).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
+      const c = parId("clients", id);
+      const enCours = cahiersDe(id).find((y) => y.etape !== "termine");
+      $("#cdc-encours").innerHTML = enCours ? `<div class="message info" style="margin-bottom:12px">Un cahier des charges est déjà en cours pour ${esc(c.nom)}. <a href="#/cahiers/${enCours.id}">Le reprendre</a> ou en commencer un nouveau ci-dessous.</div>` : "";
+      const r = $(`input[name="cdc-type"][value="${typeProbableCdc(c)}"]`, projet); if (r) r.checked = true;
+      projet.hidden = false; creer.disabled = false;
+    };
+    if (choisi) choisir(choisi);
+    $("#cdc-recherche")?.addEventListener("input", (e) => {
+      const n = sansAccent(e.target.value.trim()); let vus = 0;
+      $$('[data-cdc="client"]', zone).forEach((b) => { const ok = !n || b.dataset.nom.includes(n); b.hidden = !ok; vus += ok; });
+      $("#cdc-aucun").hidden = vus > 0;
+    });
+    zone.addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-cdc]");
+      if (!b) return;
+      if (b.dataset.cdc === "client") { choisir(b.dataset.id); projet.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      if (b.dataset.cdc === "creer" && choisi) {
+        b.disabled = true;
+        const c = parId("clients", choisi), type = $('input[name="cdc-type"]:checked', zone)?.value || "autre", objectif = $("#cdc-objectif").value.trim();
+        try {
+          const r = await enregistrer("cahiers_charges", { client_id: choisi, membre_id: moi()?.id || null, titre: "Cahier des charges", type_projet: type, objectif: objectif || null, etape: "preparation", questions: questionsCdc(c, type, objectif) });
+          location.hash = "#/cahiers/" + r.id;
+        } catch (err) { toast(msgErreur(err), "erreur"); b.disabled = false; }
+      }
+    });
+    return;
+  }
+  if (!x) return;
+  const qDe = (el) => x.questions.find((q) => q.id === el.closest("[data-q]")?.dataset.q);
+
+  zone.addEventListener("input", (e) => {
+    const t = e.target, champ = t.dataset.champ;
+    if (!champ) return;
+    if (t.tagName === "TEXTAREA") agrandir(t);
+    if (champ === "notes") { sauverCdc(x, { notes: t.value }); return; }
+    if (champ === "texte" && t.closest(".cdc-q")) { const q = qDe(t); q.texte = t.value; q.modifiee = true; sauverCdc(x, { questions: x.questions }); return; }
+    if (champ === "reponse") {
+      const q = qDe(t); q.reponse = t.value; sauverCdc(x, { questions: x.questions });
+      const bloc = t.closest(".cdc-rep"), rel = relanceCdc(q), p = $(".cdc-relance", bloc);
+      clearTimeout(bloc._m); bloc._m = setTimeout(() => { p.hidden = !rel; $("span", p).textContent = "« " + rel + " »"; }, 600);
+      majCompteursCdc(x, q.theme);
+      return;
+    }
+    const s = t.closest(".cdc-section");
+    if (s) { x.document[Number(s.dataset.s)][champ] = t.value; sauverCdc(x, { document: x.document }); }
+  });
+  zone.addEventListener("focusout", (e) => {
+    const t = e.target;
+    if (t.dataset.champ === "texte" && t.closest(".cdc-q") && !t.value.trim()) { const q = qDe(t); x.questions = x.questions.filter((y) => y !== q); sauverCdc(x, { questions: x.questions }); t.closest(".cdc-q").remove(); }
+  });
+  zone.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-cdc]");
+    if (!b) return;
+    const a = b.dataset.cdc;
+    if (a === "etape") return allerEtapeCdc(x, b.dataset.etape);
+    if (a === "theme" || a === "aller") {
+      themeCdc[x.id] = Number(b.dataset.i); rendre();
+      const cible = a === "aller" ? $(`.cdc-rep[data-q="${CSS.escape(b.dataset.q)}"] textarea`) : null;
+      if (cible) { cible.scrollIntoView({ block: "center" }); cible.focus({ preventScroll: true }); } else window.scrollTo(0, 0);
+      return;
+    }
+    if (a === "supprimerQ") { const q = qDe(b); x.questions = x.questions.filter((y) => y !== q); sauverCdc(x, { questions: x.questions }); garderPosition(() => rendre()); return; }
+    if (a === "ajouterQ" && zone.dataset.vue === "3") {
+      formulaire({ titre: "Ajouter une question", texteBouton: "Ajouter", champs: [{ nom: "texte", label: "La question à poser", requis: true, pleine: true, placeholder: "Ex. Combien de commandes recevez-vous par semaine ?" }],
+        enregistrer: async (v) => { insererQCdc(x, questionLibreCdc(b.dataset.theme, v.texte)); sauverCdc(x, { questions: x.questions }); await envoyerCdc(); } });
+      return;
+    }
+    if (a === "ajouterQ" || a === "suggestion") {
+      const q = a === "suggestion" ? suggestionsCdc(x).find((y) => y.id === b.dataset.q) : questionLibreCdc(b.dataset.theme);
+      insererQCdc(x, q);
+      if (q.texte) sauverCdc(x, { questions: x.questions });
+      garderPosition(() => rendre());
+      const champ = $(`[data-q="${CSS.escape(q.id)}"] textarea`);
+      if (champ) { champ.scrollIntoView({ block: "center" }); champ.focus({ preventScroll: true }); }
+      return;
+    }
+    if (a === "clarifier") { const q = qDe(b); q.clarifier = !q.clarifier; b.setAttribute("aria-pressed", String(q.clarifier)); sauverCdc(x, { questions: x.questions }); majCompteursCdc(x, q.theme); return; }
+    if (a === "reste") { const p = $("#cdc-reste"); p.hidden = !p.hidden; if (!p.hidden) { p.innerHTML = listeResteCdc(x); p.scrollIntoView({ behavior: "smooth", block: "nearest" }); } return; }
+    if (a === "completer") { const themes = themesActifsCdc(x), m = [...manquantesCdc(x), ...aClarifierCdc(x)][0]; return allerEtapeCdc(x, "entretien", Math.max(0, themes.findIndex(([k]) => k === m?.theme))); }
+    if (a === "generer") { sauverCdc(x, { document: genererDocCdc(x) }); await envoyerCdc(); rendre(); window.scrollTo(0, 0); return; }
+    if (a === "regenerer") {
+      if (!(await confirmer("Réécrire le document à partir des réponses ? Les corrections faites dans le texte seront remplacées.", "Réécrire"))) return;
+      sauverCdc(x, { document: genererDocCdc(x) }); await envoyerCdc(); rendre(); toast("Document réécrit à partir des réponses."); return;
+    }
+    if (a === "imprimer") return imprimerCdc(x);
+    if (a === "terminer") {
+      sauverCdc(x, { etape: "termine" });
+      if (await envoyerCdc()) { toast(`Cahier des charges enregistré dans la fiche de ${nomClient(x.client_id)}.`); rendre(); window.scrollTo(0, 0); }
+      return;
+    }
+    if (a === "supprimerCdc") {
+      if (!(await confirmer("Supprimer ce cahier des charges, ses réponses et le document ? La fiche client reste."))) return;
+      try { attenteCdc.patch = {}; await supprimerLigne("cahiers_charges", x.id); location.hash = "#/clients/" + x.client_id; toast("Cahier des charges supprimé."); }
+      catch (err) { toast(msgErreur(err), "erreur"); }
+    }
+  });
+}
+function garderPosition(f) { const y = window.scrollY; f(); window.scrollTo(0, y); }
+function majCompteursCdc(x, theme) {
+  const [f, t] = compteTheme(x, theme), el = $(`[data-compte="${theme}"]`);
+  if (el) { el.textContent = `${f}/${t}`; el.parentElement.classList.toggle("complet", f === t); }
+  const b = $("#cdc-reste-btn"); if (b) b.innerHTML = resteCdc(x);
+  const p = $("#cdc-reste"); if (p && !p.hidden) p.innerHTML = listeResteCdc(x);
+}
+function carteCdcClient(c) {
+  if (absente("cahiers_charges")) return "";
+  const l = cahiersDe(c.id);
+  return `<section class="carte" style="order:3"><header><h2>Cahier des charges</h2><a class="btn ${l.length ? "" : "primaire "}mini" href="#/cahiers/client-${c.id}">${icone("plus")}${l.length ? "Nouveau" : "Préparer l’entretien"}</a></header>
+    ${l.length ? l.map((x) => ligneCdc(x)).join("") : '<p class="muted petit" style="margin:0">Pas encore de cahier des charges. Le guide prépare les questions, t’accompagne pendant l’entretien et rédige le document à partir de tes notes.</p>'}</section>`;
 }
 
 /* ==========================================================================
@@ -4118,7 +4737,7 @@ function exporterAgenda() {
 }
 
 const CREER = [
-  ["Client", "clients", "nouveauClient"], ["Entretien découverte", "entretien", "nouvelEntretien"], ["Mail", "mail", "ecrireMail"], ["Site", "projets", "nouveauProjet"], ["Tâche", "taches", "nouvelleTache"],
+  ["Client", "clients", "nouveauClient"], ["Entretien découverte", "entretien", "nouvelEntretien"], ["Cahier des charges", "cahier", "nouveauCdc"], ["Mail", "mail", "ecrireMail"], ["Site", "projets", "nouveauProjet"], ["Tâche", "taches", "nouvelleTache"],
   ["Devis", "devis", "nouveauDf", "devis"], ["Facture", "devis", "nouveauDf", "facture"], ["Dépense", "depenses", "nouvelleDepense"], ["Réunion", "reunions", "nouvelleReunion"],
   ["Débrief du jour", "eclair", "debriefDuJour"], ["Document", "documents", "ajouterDocument"], ["Ressource", "ressources", "nouvelleRessource"], ["Objectif", "objectifs", "nouvelObjectif"],
   ["Situation apprenante", "situations", "nouvelleSituation"], ["Page du wiki", "wiki", "nouvellePage"],
@@ -4169,6 +4788,7 @@ function resultatsPalette(q) {
     ...(db.mails_envoyes || []).filter((x) => ok(x.sujet, x.destinataire, x.copie, x.corps, x.piece_jointe, nomClient(x.client_id), "envoye")).map((x) => ({ titre: x.sujet, meta: ["Envoyé à " + x.destinataire, dateCourte(x.cree_le)].join(" · "), icone: "mail", faire: () => voirMail(x.id) })),
   ], 5, () => (location.hash = "#/mails"));
   ajoute("Entretiens", (db.entretiens || []).filter((e) => ok(nomClient(e.client_id), JSON.stringify(e.reponses || {}), "entretien")).map((e) => ({ titre: "Entretien · " + nomClient(e.client_id), meta: [dateFr(e.date), parId("membres", e.membre_id)?.nom].filter(Boolean).join(" · "), icone: "entretien", faire: () => (location.hash = "#/entretiens/" + e.id) })), 4);
+  ajoute("Cahiers des charges", (db.cahiers_charges || []).filter((x) => ok(nomClient(x.client_id), x.titre, x.objectif, x.notes, "cahier des charges", JSON.stringify((x.questions || []).map((q) => q.reponse)))).map((x) => ({ titre: `${x.titre} · ${nomClient(x.client_id)}`, meta: libelle("etapeCdc", x.etape), icone: "cahier", faire: () => (location.hash = "#/cahiers/" + x.id) })), 4);
   ajoute("Suivi des clients", (db.contacts_clients || []).filter((k) => ok(k.notes, nomClient(k.client_id))).filter((k) => k.notes).map((k) => ({ titre: k.notes.length > 80 ? k.notes.slice(0, 80) + "…" : k.notes, meta: [nomClient(k.client_id), dateCourte(k.date)].filter(Boolean).join(" · "), icone: "clients", faire: () => (location.hash = "#/clients/" + k.client_id) })), 4);
   if (estAssocie()) ajoute("Documents confidentiels", (db.recettes || []).filter((r) => ok(numeroRecette(r), r.service, r.objectif, r.prompt, r.playbook, r.template, r.checklist, r.apprentissages, r.sources, libelle("categorieRecette", r.categorie), fichiersDeRecette(r.id).map((f) => f.nom))).map((r) => ({ titre: `${numeroRecette(r)} · ${r.service}`, meta: [libelle("statutRecette", r.statut), "v" + (r.version || "")].join(" · "), icone: "cadenas", faire: () => (location.hash = "#/confidentiel/" + r.id) })), 4);
   ajoute("Dépenses", (db.depenses || []).filter((d) => ok(d.libelle, d.fournisseur, d.notes, libelle("categorieDepense", d.categorie), prenomDe(d.paye_par), nomProjet(d.projet_id), nomClient(d.client_id), String(d.montant), dateFr(d.date), "depense achat")).map((d) => ({ titre: d.libelle, meta: [chf(d.montant), d.fournisseur, dateFr(d.date)].filter(Boolean).join(" · "), icone: "depenses", faire: () => editerDepense(d.id) })), 4);
@@ -4301,6 +4921,7 @@ const ACTIONS = {
   voirVersionRecette: (ds) => voirVersionRecette(ds.id),
   voirMailRecu: (ds) => voirMailRecu(ds.id),
   repondreMail: (ds) => repondreMail(ds.id),
+  nouveauCdc: (ds) => { location.hash = "#/cahiers/" + (ds.client ? "client-" + ds.client : "nouveau"); },
   nouvelEntretien: (ds) => { location.hash = "#/entretiens/" + (ds.client ? "client-" + ds.client : "nouveau"); },
   modifierCompetence: (ds) => editerCompetence(ds.id),
 };

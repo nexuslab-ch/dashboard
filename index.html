@@ -568,6 +568,17 @@ span.etiquette:hover { box-shadow: none; }
 .choix-multiples label:has(input:checked) { background: var(--graphite); color: var(--sur-graphite); border-color: var(--graphite); }
 /* ---------- Entretiens et cahier des charges ---------- */
 .cdc { display: grid; gap: 18px; max-width: 860px; }
+.acces-carte header h2 svg { width: 16px; height: 16px; vertical-align: -2px; margin-right: 6px; }
+.acces-ligne { display: grid; gap: 6px; padding: 12px 0; border-top: 1px solid var(--ligne); }
+.acces-ligne:first-of-type { border-top: 0; padding-top: 2px; }
+.acces-tete { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.acces-champ { display: grid; grid-template-columns: 110px 1fr; gap: 8px; align-items: baseline; }
+.acces-valeur { min-width: 0; overflow-wrap: anywhere; }
+.acces-valeur.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9rem; }
+.acces-boutons { display: flex; flex-wrap: wrap; gap: 6px; }
+.acces-puce { display: inline-flex; align-items: center; gap: 3px; font-size: .72rem; font-weight: 700; color: var(--texte-3); }
+.acces-puce svg { width: 12px; height: 12px; }
+@media (max-width: 640px) { .acces-champ { grid-template-columns: 1fr; gap: 2px; } }
 .cdc-etapes { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
 .cdc-etapes li { flex: 1; min-width: 0; }
 .cdc-etapes .pas, .cdc-etapes button { display: flex; align-items: center; gap: 9px; width: 100%; height: 100%; padding: 9px 12px; border-radius: 14px; border: 1px solid var(--ligne); background: var(--carte); font: inherit; font-size: .85rem; font-weight: 700; color: var(--texte-3); text-align: left; }
@@ -1033,6 +1044,8 @@ const TABLES = {
   mails_recus: { ordre: ["recu_le", false], optionnel: true },
   depenses: { ordre: ["date", false], optionnel: true },
   cahiers_charges: { ordre: ["modifie_le", false], optionnel: true },
+  coffre: { ordre: ["id", true], optionnel: true },
+  acces_clients: { ordre: ["service", true], optionnel: true },
 };
 /* Tables pas encore créées (migration 006 pas lancée) : le reste du dashboard continue de fonctionner. */
 const tablesAbsentes = new Set();
@@ -1766,7 +1779,7 @@ function listeClients() {
   const l = db.clients.filter((c) => (!f.statut || c.statut === f.statut) && cherche(c));
   if (!l.length) return '<section class="carte"><div class="vide-liste">Aucun client ne correspond.</div></section>';
   return `<section class="carte sans-marge"><div class="table-wrap"><table class="liste"><thead><tr><th>Nom</th><th class="masquer-mobile">Secteur</th><th class="masquer-mobile">Contact</th><th>Suivi par</th><th class="masquer-mobile">Contacts</th><th class="masquer-mobile">Prochaine action</th><th>Relance</th><th>Statut</th></tr></thead><tbody>
-    ${l.map((c) => `<tr data-href="#/clients/${c.id}"><td class="fort">${esc(c.nom)}<div class="muted petit" style="font-weight:500">${esc(c.localite || "")}</div></td><td class="masquer-mobile">${esc(c.secteur || "")}</td><td class="masquer-mobile">${esc(c.contact || "")}</td><td>${etiquetteMembre(c.responsable_id, c.id)}</td><td class="masquer-mobile">${bulleContacts(c)}</td><td class="masquer-mobile">${esc(c.prochaine_action || "")}</td><td>${c.date_relance ? `<span class="${c.date_relance <= aujourdhui() ? "retard" : ""}">${dateCourte(c.date_relance)}</span>` : vide}</td><td>${badge("statutClient", c.statut)}</td></tr>`).join("")}
+    ${l.map((c) => `<tr data-href="#/clients/${c.id}"><td class="fort">${esc(c.nom)}${estAssocie() && accesDe(c.id).length ? ` <span class="acces-puce" title="Accès Supabase enregistré">${icone("cadenas")}</span>` : ""}<div class="muted petit" style="font-weight:500">${esc(c.localite || "")}</div></td><td class="masquer-mobile">${esc(c.secteur || "")}</td><td class="masquer-mobile">${esc(c.contact || "")}</td><td>${etiquetteMembre(c.responsable_id, c.id)}</td><td class="masquer-mobile">${bulleContacts(c)}</td><td class="masquer-mobile">${esc(c.prochaine_action || "")}</td><td>${c.date_relance ? `<span class="${c.date_relance <= aujourdhui() ? "retard" : ""}">${dateCourte(c.date_relance)}</span>` : vide}</td><td>${badge("statutClient", c.statut)}</td></tr>`).join("")}
   </tbody></table></div></section>`;
 }
 function carteClient(c) {
@@ -1778,7 +1791,7 @@ function carteClient(c) {
     ${dernier ? `<div class="dernier-contact">${badge("resultatContact", dernier.resultat)}<span>${esc(libelle("canalContact", dernier.canal))}${dernier.membre_id ? " par " + esc(prenomDe(dernier.membre_id)) : ""}</span></div>` : ""}
     ${appelsSansReponse(c.id).length >= MAX_APPELS ? `<div class="petit retard">${appelsSansReponse(c.id).length} appels sans réponse : mail</div>` : ""}
     ${c.prochaine_action ? `<div class="petit" style="color:var(--texte-2)">${icone("fleche").replace("<svg", '<svg style="width:13px;height:13px;vertical-align:-2px;margin-right:4px"')}${esc(c.prochaine_action)}</div>` : ""}
-    <div class="bas">${bulleContacts(c)}<span class="droite">${c.date_relance ? `<span class="relance ${due ? "retard" : ""}">Relance ${dateCourte(c.date_relance)}</span>` : ""}</span></div>
+    <div class="bas">${bulleContacts(c)}${estAssocie() && accesDe(c.id).length ? `<span class="acces-puce" title="Accès Supabase enregistré">${icone("cadenas")}Accès</span>` : ""}<span class="droite">${c.date_relance ? `<span class="relance ${due ? "retard" : ""}">Relance ${dateCourte(c.date_relance)}</span>` : ""}</span></div>
   </article>`;
 }
 
@@ -1906,6 +1919,7 @@ function ficheClient(id) {
         <dt>Suivi depuis</dt><dd>${dateFr(c.cree_le)}</dd></dl></section>
       ${carteEntretienClient(c)}
       ${carteCdcClient(c)}
+      ${carteAccesClient(c)}
       <section class="carte" style="order:4"><header><h2>Notes</h2></header>${c.notes ? `<p class="texte-libre">${esc(c.notes)}</p>` : '<p class="muted petit" style="margin:0">Pas de note.</p>'}</section>
       <section class="carte" style="order:8"><header><h2>Historique</h2></header><ul class="chrono">${evts.slice(0, 25).map((e) => `<li><div>${esc(e.t)}</div><div class="quand">${dateFr(e.q)}</div></li>`).join("")}</ul></section>
     </div>
@@ -2691,6 +2705,155 @@ function carteCdcClient(c) {
   const l = cahiersDe(c.id);
   return `<section class="carte" style="order:3"><header><h2>Cahier des charges</h2><a class="btn ${l.length ? "" : "primaire "}mini" href="#/cahiers/client-${c.id}">${icone("plus")}${l.length ? "Nouveau" : "Préparer l’entretien"}</a></header>
     ${l.length ? l.map((x) => ligneCdc(x)).join("") : '<p class="muted petit" style="margin:0">Pas encore de cahier des charges. Le guide prépare les questions, t’accompagne pendant l’entretien et rédige le document à partir de tes notes.</p>'}</section>`;
+}
+
+/* ==========================================================================
+   Accès clients : identifiants Supabase (ou autres) des clients, réservés aux associés.
+   Mots de passe et notes chiffrés dans le navigateur (AES-GCM, clé tirée du code du coffre) :
+   la base ne garde que du texte illisible, et le code n'est jamais envoyé.
+   ========================================================================== */
+const VERIF_COFFRE = "nexuslab-coffre-v1", DUREE_COFFRE = 30 * 60 * 1000;
+let cleCoffre = null, minuteurCoffre = null;
+const accesDe = (clientId) => (db.acces_clients || []).filter((a) => a.client_id === clientId);
+const coffreInstalle = () => !absente("acces_clients") && !absente("coffre");
+const enB64 = (u8) => btoa(String.fromCharCode(...u8));
+const deB64 = (s) => Uint8Array.from(atob(s), (ch) => ch.charCodeAt(0));
+async function cleDuCode(code, sel) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt: deB64(sel), iterations: 310000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+async function chiffrer(texte, cle = cleCoffre) {
+  if (!texte) return null;
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, cle, new TextEncoder().encode(texte)));
+  const tout = new Uint8Array(12 + ct.length); tout.set(iv); tout.set(ct, 12);
+  return enB64(tout);
+}
+async function dechiffrer(b64, cle = cleCoffre) {
+  if (!b64) return "";
+  const tout = deB64(b64);
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: tout.slice(0, 12) }, cle, tout.slice(12)));
+}
+function verrouillerCoffre(silencieux) {
+  cleCoffre = null; clearTimeout(minuteurCoffre);
+  if (!silencieux) { toast("Coffre verrouillé."); rendre(); }
+}
+function garderCoffreOuvert() { clearTimeout(minuteurCoffre); minuteurCoffre = setTimeout(() => { if (cleCoffre) verrouillerCoffre(); }, DUREE_COFFRE); }
+
+/* Ouvre le coffre (ou le crée la première fois), puis lance la suite. */
+function ouvrirCoffre(ensuite) {
+  if (cleCoffre) { garderCoffreOuvert(); return ensuite?.(); }
+  const c = db.coffre?.[0];
+  if (!c) return formulaire({
+    titre: "Créer le code du coffre", texteBouton: "Créer le coffre",
+    champs: [
+      { nom: "code", label: "Code du coffre", type: "password", requis: true, pleine: true, auto: "new-password", aide: "Au moins 10 caractères. Le même code pour tous les associés : transmets-le de vive voix, jamais par mail ou chat." },
+      { nom: "code2", label: "Retape le code", type: "password", requis: true, pleine: true, auto: "new-password" },
+    ],
+    extra: '<div class="message info" style="margin-top:14px">Garde ce code en lieu sûr. S’il est perdu, personne (ni NexusLab, ni Supabase) ne pourra relire les mots de passe enregistrés.</div>',
+    enregistrer: async (v) => {
+      if (v.code.length < 10) throw new Error("Le code doit faire au moins 10 caractères.");
+      if (v.code !== v.code2) throw new Error("Les deux codes ne sont pas identiques.");
+      const sel = enB64(crypto.getRandomValues(new Uint8Array(16)));
+      const cle = await cleDuCode(v.code, sel);
+      await enregistrer("coffre", { id: 1, sel, verif: await chiffrer(VERIF_COFFRE, cle) });
+      cleCoffre = cle; garderCoffreOuvert(); toast("Coffre créé et ouvert.");
+      if (ensuite) setTimeout(ensuite);
+    },
+  });
+  formulaire({
+    titre: "Ouvrir le coffre", texteBouton: "Ouvrir",
+    champs: [{ nom: "code", label: "Code du coffre", type: "password", requis: true, pleine: true, auto: "current-password", aide: "Le coffre se referme tout seul après 30 minutes ou au rechargement de la page." }],
+    enregistrer: async (v) => {
+      const cle = await cleDuCode(v.code, c.sel);
+      try { if ((await dechiffrer(c.verif, cle)) !== VERIF_COFFRE) throw 0; } catch { throw new Error("Code incorrect."); }
+      cleCoffre = cle; garderCoffreOuvert(); toast("Coffre ouvert.");
+      if (ensuite) setTimeout(ensuite);
+    },
+  });
+}
+
+function editerAcces(id, clientId) {
+  ouvrirCoffre(async () => {
+    const a = parId("acces_clients", id);
+    const cid = a?.client_id || clientId;
+    let valeurs = { service: "Supabase" };
+    if (a) {
+      try { valeurs = { ...a, secret: await dechiffrer(a.secret), notes: await dechiffrer(a.notes) }; }
+      catch { return toast("Impossible de relire cet accès : il a été enregistré avec un autre code.", "erreur"); }
+    }
+    formulaire({
+      titre: (a ? "Modifier l’accès" : "Nouvel accès") + " · " + nomClient(cid),
+      champs: [
+        { nom: "service", label: "Service", requis: true, placeholder: "Supabase, Netlify, Infomaniak...", liste: "services-acces" },
+        { nom: "url", label: "Adresse de connexion", type: "url", placeholder: "https://supabase.com/dashboard/project/..." },
+        { nom: "identifiant", label: "Identifiant (e-mail)", pleine: true, auto: "off" },
+        { nom: "secret", label: "Mot de passe", type: "password", pleine: true, auto: "new-password" },
+        { nom: "notes", label: "Notes (chiffrées aussi)", type: "textarea", pleine: true, rows: 3, placeholder: "Nom du projet, région, clés, remarques..." },
+      ],
+      valeurs,
+      extra: '<datalist id="services-acces"><option value="Supabase"><option value="Netlify"><option value="GitHub"><option value="Infomaniak"><option value="Google"></datalist><p class="muted petit" style="margin:12px 0 0">Le mot de passe et les notes sont chiffrés avec le code du coffre avant d’être enregistrés.</p>',
+      apresOuverture: (form) => {
+        const champ = form.elements.secret;
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "btn discret mini"; b.style.marginTop = "6px"; b.textContent = "Afficher";
+        b.addEventListener("click", () => { const voir = champ.type === "password"; champ.type = voir ? "text" : "password"; b.textContent = voir ? "Masquer" : "Afficher"; });
+        champ.after(b);
+      },
+      enregistrer: async (v) => {
+        if (!cleCoffre) throw new Error("Le coffre s’est refermé : rouvre-le puis recommence.");
+        await enregistrer("acces_clients", { client_id: cid, service: v.service, url: v.url, identifiant: v.identifiant, secret: await chiffrer(v.secret), notes: await chiffrer(v.notes), modifie_par: moi()?.nom || session?.user?.email || null }, id);
+        garderCoffreOuvert(); toast("Accès enregistré.");
+      },
+      supprimer: a ? async () => { await supprimerLigne("acces_clients", id); } : null,
+    });
+  });
+}
+
+async function revelerAcces(id, bouton) {
+  ouvrirCoffre(async () => {
+    const a = parId("acces_clients", id), cible = $(`[data-secret="${id}"]`);
+    if (!a || !cible) return rendre();
+    if (cible.dataset.visible) { cible.textContent = "••••••••••"; delete cible.dataset.visible; return; }
+    try { cible.textContent = (await dechiffrer(a.secret)) || "(vide)"; cible.dataset.visible = "1"; garderCoffreOuvert(); }
+    catch { return toast("Impossible de relire ce mot de passe : il a été enregistré avec un autre code.", "erreur"); }
+    setTimeout(() => { if (cible.isConnected && cible.dataset.visible) { cible.textContent = "••••••••••"; delete cible.dataset.visible; } }, 20000);
+  });
+}
+async function copierAcces(id) {
+  ouvrirCoffre(async () => {
+    const a = parId("acces_clients", id);
+    let s;
+    try { s = await dechiffrer(a?.secret); } catch { return toast("Impossible de relire ce mot de passe : il a été enregistré avec un autre code.", "erreur"); }
+    if (!s) return toast("Pas de mot de passe enregistré.", "erreur");
+    try { await navigator.clipboard.writeText(s); garderCoffreOuvert(); toast("Mot de passe copié (effacé du presse-papiers dans 30 secondes)."); setTimeout(() => navigator.clipboard.writeText("").catch(() => {}), 30000); }
+    catch { toast("Copie impossible sur cet appareil.", "erreur"); }
+  });
+}
+async function voirNotesAcces(id) {
+  ouvrirCoffre(async () => {
+    const a = parId("acces_clients", id);
+    let n;
+    try { n = await dechiffrer(a?.notes); } catch { return toast("Impossible de relire ces notes : elles ont été enregistrées avec un autre code.", "erreur"); }
+    fenetre(`Notes · ${a.service}`, n ? `<p class="texte-libre" style="margin:0">${esc(n)}</p>` : '<p class="muted">Pas de note.</p>');
+  });
+}
+
+function carteAccesClient(c) {
+  if (!estAssocie()) return "";
+  const titre = `<h2>${icone("cadenas")}Accès Supabase</h2>`;
+  if (!coffreInstalle()) return `<section class="carte" style="order:3"><header>${titre}</header><p class="muted petit" style="margin:0">Pour ranger les identifiants des comptes du client, lance le fichier supabase/020_acces_clients.sql dans Supabase (SQL Editor), puis recharge la page.</p></section>`;
+  const l = accesDe(c.id);
+  const ouvert = !!cleCoffre;
+  return `<section class="carte acces-carte" style="order:3"><header>${titre}<div class="boutons" style="display:flex;gap:6px">${ouvert ? `<button class="btn discret mini" data-action="verrouillerCoffre" title="Verrouiller le coffre">${icone("cadenas")}Verrouiller</button>` : ""}<button class="btn ${l.length ? "" : "primaire "}mini" data-action="nouvelAcces" data-client="${c.id}">${icone("plus")}Ajouter</button></div></header>
+    ${l.length ? l.map((a) => `<div class="acces-ligne">
+      <div class="acces-tete"><span class="fort">${esc(a.service)}</span>${a.url ? `<a class="petit" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Ouvrir ${icone("fleche").replace("<svg", '<svg style="width:12px;height:12px;vertical-align:-1px"')}</a>` : ""}</div>
+      ${a.identifiant ? `<div class="acces-champ"><span class="muted petit">Identifiant</span><span class="acces-valeur">${esc(a.identifiant)}</span></div>` : ""}
+      <div class="acces-champ"><span class="muted petit">Mot de passe</span><span class="acces-valeur mono" data-secret="${a.id}">${a.secret ? "••••••••••" : '<span class="muted">aucun</span>'}</span></div>
+      <div class="acces-boutons">${a.secret ? `<button class="btn mini" data-action="revelerAcces" data-id="${a.id}">Afficher</button><button class="btn mini" data-action="copierAcces" data-id="${a.id}">${icone("copier")}Copier</button>` : ""}${a.notes ? `<button class="btn discret mini" data-action="notesAcces" data-id="${a.id}">Notes</button>` : ""}<button class="btn discret mini" data-action="modifierAcces" data-id="${a.id}">${icone("crayon")}Modifier</button></div>
+      <div class="muted petit">Modifié ${esc(ilYa(String(a.modifie_le).slice(0, 10)))}${a.modifie_par ? " par " + esc(String(a.modifie_par).split(" ")[0]) : ""}</div>
+    </div>`).join("") : '<p class="muted petit" style="margin:0">Aucun accès enregistré. Ajoute l’identifiant et le mot de passe du compte Supabase du client : seuls les associés le voient, et il est chiffré avec le code du coffre.</p>'}
+    ${l.length && !ouvert ? '<p class="muted petit" style="margin:8px 0 0">Coffre verrouillé : le code est demandé au premier affichage.</p>' : ""}</section>`;
 }
 
 /* ==========================================================================
@@ -4839,6 +5002,12 @@ document.addEventListener("keydown", (e) => {
    Actions (boutons) et filtres : délégation d'événements
    ========================================================================== */
 const ACTIONS = {
+  nouvelAcces: (ds) => editerAcces(null, ds.client),
+  modifierAcces: (ds) => editerAcces(ds.id),
+  revelerAcces: (ds) => revelerAcces(ds.id),
+  copierAcces: (ds) => copierAcces(ds.id),
+  notesAcces: (ds) => voirNotesAcces(ds.id),
+  verrouillerCoffre: () => verrouillerCoffre(),
   nouvelleDepense: () => editerDepense(),
   modifierDepense: (ds) => editerDepense(ds.id),
   rembourserDepense: (ds) => rembourserDepense(ds.id),

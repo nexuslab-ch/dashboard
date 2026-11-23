@@ -797,6 +797,22 @@ dialog[open] { animation: apparait .25s var(--ease); }
 .ajout-com textarea { flex: 1; border: 1px solid var(--ligne-forte); border-radius: 12px; background: var(--carte); padding: 10px 12px; resize: vertical; }
 .ajout-com textarea:focus { outline: none; border-color: var(--graphite); box-shadow: 0 0 0 4px var(--corail-doux); }
 .module-absent { border: 1px dashed var(--ligne-forte); }
+/* Vue jury : préparation et aperçu */
+.jury-prep { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.jury-prep .carte { margin: 0; }
+.jury-liste { margin: 0; padding-left: 18px; font-size: .88rem; }
+.jury-liste li { margin: 5px 0; }
+.jury-prep .lien-btn { text-align: left; }
+.jury-h3 { font-size: .9rem; margin: 16px 0 6px; }
+.jury-docs { display: grid; gap: 4px; max-height: 260px; overflow: auto; font-size: .86rem; }
+.jury-docs label { display: flex; gap: 8px; align-items: baseline; }
+.jury-docs input { accent-color: var(--corail); }
+.jury-versions { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.jury-versions li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.jury-apercu-tete { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; margin: 28px 0 10px; }
+.jury-apercu-tete h2 { margin: 0; }
+.jury-apercu { border: 1px solid var(--ligne-forte); border-radius: 24px; overflow: hidden; background: #F4F3F0; }
+@media (max-width: 900px) { .jury-prep { grid-template-columns: 1fr; } }
 .badge-invite { display: inline-block; margin-left: 6px; font-size: .7rem; font-weight: 800; padding: 2px 8px; border-radius: var(--pilule); background: var(--fond); border: 1px solid var(--ligne-forte); color: var(--texte-2); }
 </style>
 </head>
@@ -952,7 +968,7 @@ const ETIQ = {
   categorieRessource: { outil: ["Outil", "gris"], bta: ["Business Team Academy", "violet"], vardena: ["Vardena", "bleu"], modele: ["Modèle", "jaune"], guide: ["Guide", "vert"], client: ["Client", "corail"], autre: ["Autre", "gris"] },
   canalContact: { appel: ["Appel", "bleu"], whatsapp: ["WhatsApp", "vert"], email: ["E-mail", "violet"], sms: ["SMS", "gris"], visite: ["Visite", "corail"], rendez_vous: ["Rendez-vous", "jaune"], linkedin: ["LinkedIn", "bleu"], autre: ["Autre", "gris"] },
   resultatContact: { sans_reponse: ["Pas de réponse", "gris"], a_rappeler: ["À rappeler", "jaune"], interesse: ["Intéressé", "vert"], rdv_pris: ["Rendez-vous pris", "violet"], devis_demande: ["Devis demandé", "corail"], pas_interesse: ["Pas intéressé", "rouge"], autre: ["Autre", "gris"] },
-  sourceIndicateur: { manuel: "Saisie à la main", clients_contactes: "Auto : PME contactées", rendez_vous: "Auto : rendez-vous obtenus", devis_envoyes: "Auto : devis envoyés", mandats_signes: "Auto : mandats signés", ca_facture: "Auto : CA facturé (CHF)", ca_encaisse: "Auto : CA encaissé (CHF)", taches_faites: "Auto : tâches terminées" },
+  sourceIndicateur: { manuel: "Saisie à la main", clients_contactes: "Auto : PME contactées", rendez_vous: "Auto : rendez-vous obtenus", devis_envoyes: "Auto : devis envoyés", mandats_signes: "Auto : mandats signés", mandats_tous: "Auto : mandats signés (internes compris)", ca_facture: "Auto : CA facturé (CHF)", ca_encaisse: "Auto : CA encaissé (CHF)", taches_faites: "Auto : tâches terminées" },
   typeDoc: { contrat: "Contrat", devis: "Devis", facture: "Facture", brief: "Brief", maquette: "Maquette", photo: "Photo", logo: "Logo", texte: "Texte", presentation: "Présentation", cours: "Cours BTA", administratif: "Administratif", proces_verbal: "Procès-verbal", autre: "Autre" },
   periode: { unique: "Paiement unique", mois: "Par mois", an: "Par an" },
   etapeCdc: { preparation: ["Questions à préparer", "gris"], entretien: ["Entretien en cours", "bleu"], redaction: ["À rédiger", "jaune"], termine: ["Terminé", "vert"] },
@@ -1001,6 +1017,7 @@ const ICONES = {
   epingle: '<path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/>',
   etoile: '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
   eclair: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+  jury: '<circle cx="12" cy="9" r="5.5"/><path d="M8.7 13.5L7.5 21l4.5-2.6 4.5 2.6-1.2-7.5"/>',
   situations: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5"/><path d="M22 9v6"/>',
   cahier: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 12.5l1.8 1.8 3.4-3.6"/><path d="M9 17.5h6"/>',
   entretien: '<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.4-5A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10h7M8.5 13.5h4.5"/>',
@@ -1046,6 +1063,9 @@ const TABLES = {
   cahiers_charges: { ordre: ["modifie_le", false], optionnel: true },
   coffre: { ordre: ["id", true], optionnel: true },
   acces_clients: { ordre: ["service", true], optionnel: true },
+  lots: { ordre: ["ordre", true], optionnel: true },
+  heures_lots: { ordre: ["cree_le", true], optionnel: true },
+  vues_jury: { ordre: ["version", false], optionnel: true, colonnes: "id,version,fige_le,fige_par,publiee" },
 };
 /* Tables pas encore créées (migration 006 pas lancée) : le reste du dashboard continue de fonctionner. */
 const tablesAbsentes = new Set();
@@ -1057,7 +1077,7 @@ let dernierChargement = 0;
 
 async function charger(table) {
   const [col, asc] = TABLES[table].ordre;
-  const { data, error } = await sb.from(table).select("*").order(col, { ascending: asc, nullsFirst: false });
+  const { data, error } = await sb.from(table).select(TABLES[table].colonnes || "*").order(col, { ascending: asc, nullsFirst: false });
   if (error) {
     if (TABLES[table].optionnel && (["42P01", "PGRST205", "PGRST204"].includes(error.code) || /does not exist|schema cache/i.test(error.message || ""))) { db[table] = []; tablesAbsentes.add(table); return; }
     throw error;
@@ -1348,6 +1368,14 @@ const champsProjet = () => [
   { nom: "registrar", label: "Registrar", placeholder: "Infomaniak, Hostpoint..." },
   { nom: "base_supabase", label: "Base Supabase", type: "checkbox" },
   { nom: "notes", label: "Notes", type: "textarea", pleine: true },
+  ...(juryActive() ? [
+    { type: "separateur" },
+    { nom: "jury_visible", label: "Montrer au jury (Vue jury)", type: "checkbox", pleine: true },
+    { nom: "date_livree", label: "Date de livraison réelle", type: "date", aide: "La date prévue est la date de mise en ligne." },
+    { nom: "jury_demo", label: "Lien de démo montrable", placeholder: "https://...", aide: "Vide : l’adresse en ligne." },
+    { nom: "jury_besoin", label: "Besoin du client (pour le jury)", type: "textarea", pleine: true, rows: 2, aide: "Deux phrases, sans coordonnées ni donnée sensible." },
+    { nom: "jury_livrable", label: "Ce qu’on a livré (pour le jury)", type: "textarea", pleine: true, rows: 2 },
+  ] : []),
 ];
 /* Équipe d'un mandat (migration 018) : le responsable en fait toujours partie */
 const equipeProjetsActive = () => colonnePresente("projets", "equipe");
@@ -1416,6 +1444,10 @@ const champsTache = () => [
   { nom: "echeance", label: "Échéance", type: "date" },
   { nom: "heures_estimees", label: "Heures estimées", type: "number", step: "0.25", min: 0 },
   { nom: "heures_reelles", label: "Heures réelles", type: "number", step: "0.25", min: 0 },
+  ...(juryActive() ? [
+    { nom: "lot_id", label: "Lot (WBS)", type: "select", options: db.lots.map((l) => [l.id, l.code + " " + l.nom]) },
+    { nom: "equipe", label: "Ont aussi travaillé dessus", type: "multi", pleine: true, options: optMembres() },
+  ] : []),
   { nom: "description", label: "Description", type: "textarea", pleine: true },
 ];
 function sprints() { return [...new Set(db.taches.map((t) => t.sprint).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr", { numeric: true })); }
@@ -1547,6 +1579,7 @@ const PAGES = {
   ressources: { titre: "Ressources", icone: "ressources", rendre: pageRessources, groupe: "Équipe et BTA" },
   situations: { titre: "Situations apprenantes", icone: "situations", rendre: pageSituations, groupe: "Équipe et BTA" },
   wiki: { titre: "Wiki", icone: "wiki", rendre: pageWiki, groupe: "Équipe et BTA" },
+  jury: { titre: "Vue jury", icone: "jury", rendre: pageJury, groupe: "Équipe et BTA", reserve: true },
   reglages: { titre: "Réglages", icone: "reglages", rendre: pageReglages, groupe: "Équipe et BTA" },
 };
 const filtres = {
@@ -1624,7 +1657,7 @@ function rendre() {
   $("#app").classList.remove("menu-ouvert");
   apresRendu(page);
 }
-function apresRendu(page) { if (page === "confidentiel") brancherRecette(); if (page === "taches") brancherGlisser(); if (page === "clients") brancherGlisserPipeline(); if (page === "entretiens") brancherEntretien(); if (page === "cahiers") brancherCdc(); }
+function apresRendu(page) { if (page === "confidentiel") brancherRecette(); if (page === "taches") brancherGlisser(); if (page === "clients") brancherGlisserPipeline(); if (page === "entretiens") brancherEntretien(); if (page === "cahiers") brancherCdc(); if (page === "jury") brancherJury(); }
 window.addEventListener("hashchange", () => {
   if (/access_token|error_description/.test(location.hash)) return;
   rendre();
@@ -3595,14 +3628,14 @@ function pageTaches() {
 function tachesFiltrees() {
   const f = filtres.taches;
   return db.taches.filter((t) => (!f.sprint || t.sprint === f.sprint) && (!f.projet || t.projet_id === f.projet)
-    && (!f.personne || t.responsable_id === f.personne || t.valideur_id === f.personne) && (f.fait === "1" || t.statut !== "fait"));
+    && (!f.personne || t.responsable_id === f.personne || t.valideur_id === f.personne || (t.equipe || []).includes(f.personne)) && (f.fait === "1" || t.statut !== "fait"));
 }
 function carteTache(t) {
   const h = t.heures_estimees != null || t.heures_reelles != null ? `<span title="Heures réelles / estimées">${(Number(t.heures_reelles) || 0).toLocaleString("fr-CH")} / ${(Number(t.heures_estimees) || 0).toLocaleString("fr-CH")} h</span>` : "";
   return `<article class="tache${t.statut === "bloque" ? " bloquee" : ""}" draggable="true" data-id="${t.id}" data-action="modifierTache" tabindex="0">
     ${t.projet_id ? `<div class="projet">${esc(nomProjet(t.projet_id))}</div>` : ""}
     <div class="titre">${esc(t.titre)}</div>
-    <div class="bas"><span class="raci">R ${avatar(t.responsable_id, "Responsable (R)")}</span><span class="raci">A ${avatar(t.valideur_id, "Valideur (A)")}</span>
+    <div class="bas"><span class="raci">R ${avatar(t.responsable_id, "Responsable (R)")}</span><span class="raci">A ${avatar(t.valideur_id, "Valideur (A)")}</span>${(t.equipe || []).length ? `<span class="raci">+ ${avatarsMembres(t.equipe)}</span>` : ""}
       <span class="droite">${h}${t.echeance ? `<span class="${enRetard(t) ? "retard" : ""}">${dateCourte(t.echeance)}</span>` : ""}</span></div>
     ${filtres.taches.vue !== "statut" ? `<div>${badge("statutTache", t.statut)}${t.sprint && filtres.taches.vue !== "sprint" ? ` <span class="muted petit">${esc(t.sprint)}</span>` : ""}</div>` : t.sprint ? `<div class="muted petit">${esc(t.sprint)}</div>` : ""}
   </article>`;
@@ -4273,6 +4306,7 @@ function valeurIndicateur(i) {
     case "clients_contactes": return pme.filter((c) => c.statut !== "prospect").length;
     case "rendez_vous": return pme.filter((c) => ["rendez_vous", "offre_envoyee", "mandat_signe", "livre", "termine"].includes(c.statut)).length;
     case "mandats_signes": return pme.filter((c) => ["mandat_signe", "livre", "termine"].includes(c.statut)).length;
+    case "mandats_tous": return db.clients.filter((c) => !estConcurrent(c) && STATUTS_MANDAT.includes(c.statut)).length;
     case "devis_envoyes": return db.devis_factures.filter((d) => d.type === "devis" && ["envoye", "accepte", "facture"].includes(d.statut) && dansPeriode(d.date_emission, o)).length;
     case "ca_facture": return somme(db.devis_factures.filter((d) => d.type === "facture" && ["envoye", "paye"].includes(d.statut) && dansPeriode(d.date_emission, o)));
     case "ca_encaisse": return somme(db.devis_factures.filter((d) => d.type === "facture" && d.statut === "paye" && dansPeriode(d.date_paiement || d.date_emission, o)));
@@ -4391,11 +4425,19 @@ const champsDecision = () => [
   { nom: "statut", label: "Statut", type: "select", options: options("statutDecision"), vide: false, defaut: "adoptee" },
   { nom: "vote", label: "Vote", placeholder: "3 pour, 0 contre" },
   { nom: "reunion_id", label: "Réunion", type: "select", options: db.reunions.map((r) => [r.id, `${dateFr(r.date)} · ${r.titre}`]) },
+  ...(juryActive() ? [
+    { type: "separateur" },
+    { nom: "pivot", label: "Décision clé ou pivot (montrée au jury)", type: "checkbox", pleine: true },
+    { nom: "pourquoi", label: "Pourquoi", type: "textarea", pleine: true, rows: 2 },
+    { nom: "base", label: "Sur quelle base (entretiens, chiffres, concurrent...)", type: "textarea", pleine: true, rows: 2 },
+    { nom: "effet", label: "Effet", type: "textarea", pleine: true, rows: 2 },
+    { nom: "relu", label: "Relu et validé par l’équipe", type: "checkbox", pleine: true },
+  ] : []),
 ];
 function editerDecision(id, defauts = {}) {
   const d = parId("decisions", id);
   formulaire({
-    titre: d ? "Modifier la décision" : "Nouvelle décision", champs: champsDecision(), valeurs: d || { date: aujourdhui(), statut: "adoptee", ...defauts },
+    titre: d ? "Modifier la décision" : "Nouvelle décision", champs: champsDecision(), valeurs: d || { date: aujourdhui(), statut: "adoptee", relu: true, ...defauts },
     enregistrer: async (v) => { await enregistrer("decisions", v, id); toast("Décision enregistrée."); },
     supprimer: d ? () => supprimerLigne("decisions", id) : null,
   });
@@ -4698,13 +4740,18 @@ const champsSituation = () => [
   { nom: "competences", label: "Compétences touchées", type: "multi", pleine: true, options: COMPETENCES_BTA.map((n, i) => [String(i + 1), `${i + 1} · ${n}`]) },
   { nom: "ce_que_jai_fait", label: "Ce que j’ai fait", type: "textarea", pleine: true, rows: 3 },
   { nom: "apprentissage", label: "Ce que j’en retire", type: "textarea", pleine: true, rows: 3 },
+  ...(juryActive() ? [
+    { nom: "echec", label: "Ce qui n’a pas marché", type: "textarea", pleine: true, rows: 2 },
+    { nom: "changement", label: "Ce que j’ai changé ensuite", type: "textarea", pleine: true, rows: 2 },
+    { nom: "relu", label: "Relu (texte vérifié par la personne)", type: "checkbox", pleine: true },
+  ] : []),
   { nom: "validee", label: "Validée par le coach", type: "checkbox" },
   { nom: "marquante", label: "Parmi mes plus marquantes (fin de semestre)", type: "checkbox" },
 ];
 function editerSituation(id, defauts = {}) {
   if (absente("situations")) { toast("Module à activer : lancer la migration 006 dans Supabase.", "erreur"); return; }
   const x = parId("situations", id);
-  const valeurs = x ? { ...x, competences: (x.competences || []).map(String) } : { date: aujourdhui(), membre_id: moi()?.id, competences: [], validee: false, marquante: false, ...defauts };
+  const valeurs = x ? { ...x, competences: (x.competences || []).map(String) } : { date: aujourdhui(), membre_id: moi()?.id, competences: [], validee: false, marquante: false, relu: true, ...defauts };
   formulaire({
     titre: x ? "Modifier la situation" : "Nouvelle situation apprenante", champs: champsSituation(), valeurs, large: true,
     enregistrer: async (v) => { v.competences = (v.competences || []).map(Number).sort((a, b) => a - b); await enregistrer("situations", v, id); toast("Situation enregistrée."); },
@@ -4999,6 +5046,547 @@ document.addEventListener("keydown", (e) => {
 });
 
 /* ==========================================================================
+   Vue jury (migration 021) : la page que le jury BTA ouvre par lien.
+   Tout vient des données du dashboard ; une version figée est une photo
+   complète (texte, chiffres, images) enregistrée dans vues_jury, jamais modifiable.
+   ========================================================================== */
+const JURY_TEXTES = { resume: "Jury : Nexus en 30 secondes", plan: "Jury : plan d'action à 3 et 6 mois" };
+const JURY_OBJECTIF = "Fin de semestre";
+const JURY_MAX_FICHIER = 4 * 1024 * 1024;
+const juryActive = () => !absente("lots") && !absente("vues_jury");
+const estConcurrent = (c) => /concurren/i.test([c.source, c.secteur].join(" "));
+const STATUTS_MANDAT = ["mandat_signe", "livre", "termine"];
+const lienJury = (v) => location.origin + "/jury" + (v ? "?v=" + v : "");
+const membresJury = () => membresActifs().filter((m) => !m.acces_jusquau);
+const surTache = (t, id) => t.responsable_id === id || (t.equipe || []).includes(id);
+const texteJury = (cle) => db.pages.find((p) => p.titre === JURY_TEXTES[cle]);
+const sommeDe = (l, k) => arrondi(l.reduce((s, x) => s + Number(x[k] || 0), 0));
+const deNom = (n) => (/^[aeiouyéèh]/i.test(n) ? "d’" : "de ") + n;
+const ecartJours = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 86400000);
+const prixOffreJury = (o) => {
+  if (o.sur_devis) return (o.prix_creation || o.prix_depart ? "dès " + chfCourt(o.prix_creation || o.prix_depart) + ", " : "") + "sur devis";
+  const des = o.prix_des ? "dès " : "";
+  const p = [];
+  if (o.prix_creation) p.push(des + chfCourt(o.prix_creation) + (o.forfait_annuel ? " + " + chfCourt(o.forfait_annuel) + " par an" : ""));
+  if (o.prix_mensuel) p.push(des + chfCourt(o.prix_mensuel) + " par mois");
+  if (!p.length && o.prix_depart) p.push(des + chfCourt(o.prix_depart) + (o.periode === "mois" ? " par mois" : o.periode === "an" ? " par an" : ""));
+  return p.join(" ou ") || "prix à définir";
+};
+
+function donneesJury() {
+  const auj = aujourdhui();
+  const membres = membresJury();
+  const externes = db.clients.filter((c) => !estInterne(c) && !estConcurrent(c));
+  const devis = db.devis_factures.filter((d) => d.type === "devis");
+  const factures = db.devis_factures.filter((d) => d.type === "facture");
+  const devisAcceptes = devis.filter((x) => ["accepte", "facture"].includes(x.statut));
+  const ventes = {
+    devisEmis: devis.filter((x) => x.statut !== "brouillon").length,
+    devisAcceptes: devisAcceptes.length,
+    montantAccepte: sommeDe(devisAcceptes, "montant_ht"),
+    caFacture: sommeDe(factures.filter((f) => ["envoye", "paye"].includes(f.statut)), "montant_ht"),
+    caEncaisse: sommeDe(factures.filter((f) => f.statut === "paye"), "montant_ht"),
+    facturesBrouillon: factures.filter((f) => f.statut === "brouillon").length,
+    depenses: sommeDe(db.depenses, "montant"),
+  };
+  ventes.resultat = arrondi(ventes.caFacture - ventes.depenses);
+  const au = (l) => externes.filter((c) => l.includes(c.statut)).length;
+  const entonnoir = [
+    ["PME dans le pipeline", externes.length],
+    ["PME contactées", externes.filter((c) => c.statut !== "prospect").length],
+    ["Entretiens découverte menés", db.entretiens.length],
+    ["Rendez-vous obtenus", au(["rendez_vous", "offre_envoyee", "mandat_signe", "livre", "termine"])],
+    ["Offres envoyées", au(["offre_envoyee", "mandat_signe", "livre", "termine"])],
+    ["Mandats signés (clients externes)", au(STATUTS_MANDAT)],
+  ];
+  const mandats = db.clients.filter((c) => !estConcurrent(c) && STATUTS_MANDAT.includes(c.statut))
+    .map((c) => ({ nom: c.nom, statut: c.statut, interne: estInterne(c) }));
+  const indicateursDe = (o) => (o ? db.indicateurs.filter((i) => i.objectif_id === o.id).sort((a, b) => a.ordre - b.ordre)
+    .map((i) => ({ libelle: i.libelle, cible: Number(i.cible) || 0, valeur: valeurIndicateur(i), unite: i.unite || "", source: i.source })) : []);
+  const objectif = db.objectifs.find((o) => o.titre === JURY_OBJECTIF) || null;
+  const rocket = db.objectifs.find((o) => /rocket/i.test(o.titre)) || null;
+
+  const lotsTries = db.lots.slice().sort((a, b) => a.ordre - b.ordre || a.code.localeCompare(b.code, "fr", { numeric: true }));
+  const lots = lotsTries.map((l) => {
+    const t = db.taches.filter((x) => x.lot_id === l.id);
+    const h = db.heures_lots.filter((x) => x.lot_id === l.id);
+    return {
+      id: l.id, code: l.code, nom: l.nom, responsable: prenomDe(l.responsable_id), description: l.description || "",
+      livrables: (l.livrables || "").split("\n").map((s) => s.trim()).filter(Boolean),
+      taches: t.length, faites: t.filter((x) => x.statut === "fait").length,
+      prevues: sommeDe(h, "heures_prevues"), realisees: sommeDe(h, "heures_realisees"), saisies: h.length,
+      parMembre: membres.map((m) => { const x = h.find((y) => y.membre_id === m.id); return x ? [Number(x.heures_prevues) || 0, Number(x.heures_realisees) || 0] : null; }),
+      bases: h.filter((x) => x.base).map((x) => [prenomDe(x.membre_id), x.base]),
+    };
+  });
+
+  const equipe = membres.map((m) => {
+    const t = db.taches.filter((x) => surTache(x, m.id));
+    const faites = t.filter((x) => x.statut === "fait").sort((a, b) => String(b.echeance || b.modifie_le || "").localeCompare(String(a.echeance || a.modifie_le || "")));
+    const h = db.heures_lots.filter((x) => x.membre_id === m.id);
+    return {
+      id: m.id, nom: m.nom_complet || m.nom, prenom: m.nom, role: m.role || "", leader: /leader/i.test(m.role || ""),
+      faites: faites.length, ouvertes: t.length - faites.length, exemples: faites.slice(0, 7).map((x) => x.titre),
+      entretiens: db.entretiens.filter((e) => e.membre_id === m.id).length,
+      contacts: db.contacts_clients.filter((c) => c.membre_id === m.id).length,
+      projets: db.projets.filter((p) => equipeDuProjet(p).includes(m.id)).map((p) => p.nom),
+      lots: lotsTries.filter((l) => l.responsable_id === m.id).map((l) => l.code + " " + l.nom),
+      heuresPrevues: sommeDe(h, "heures_prevues"), heuresRealisees: sommeDe(h, "heures_realisees"),
+      situations: db.situations.filter((s) => s.membre_id === m.id).length,
+    };
+  });
+
+  const docsJury = db.documents.filter((x) => x.jury);
+  const estImage = (x) => /^image\//.test(x.mime || "");
+  const projets = db.projets.slice().sort((a, b) => String(a.date_mise_en_ligne || "9").localeCompare(String(b.date_mise_en_ligne || "9"))).map((p) => {
+    let etat;
+    if (p.date_livree && p.date_mise_en_ligne) { const e = ecartJours(p.date_mise_en_ligne, p.date_livree); etat = e > 0 ? ["retard", `Livré avec ${e} jour${e > 1 ? "s" : ""} de retard`] : ["ok", "Livré dans les délais"]; }
+    else if (p.date_livree) etat = ["ok", "Livré"];
+    else if (["en_ligne", "maintenance", "termine"].includes(p.statut)) etat = ["ok", "Livré, date non notée"];
+    else if (p.date_mise_en_ligne && p.date_mise_en_ligne < auj) { const e = ecartJours(p.date_mise_en_ligne, auj); etat = ["retard", `En retard de ${e} jour${e > 1 ? "s" : ""}`]; }
+    else if (p.date_mise_en_ligne) etat = ["cours", "Dans les temps"];
+    else etat = ["cours", "Pas de date prévue"];
+    return {
+      id: p.id, nom: p.nom, client: nomClient(p.client_id), type: ETIQ.typeProjet[p.type] || p.type, statut: p.statut,
+      prevue: p.date_mise_en_ligne, livree: p.date_livree, etat, responsable: prenomDe(p.responsable_id), equipe: equipeDuProjet(p).map(prenomDe),
+      visible: !!p.jury_visible, besoin: p.jury_besoin || "", livrable: p.jury_livrable || "", demo: p.jury_demo || p.url_en_ligne || "",
+      captures: docsJury.filter((x) => estImage(x) && (x.projet_id === p.id || (!x.projet_id && p.client_id && x.client_id === p.client_id))).map((x) => ({ id: x.id, nom: x.nom })),
+    };
+  });
+  const idsCaptures = new Set(projets.filter((p) => p.visible).flatMap((p) => p.captures.map((c) => c.id)));
+
+  const decisions = db.decisions.filter((x) => x.statut === "adoptee" || x.pivot).sort((a, b) => a.date.localeCompare(b.date));
+  const pivots = decisions.filter((x) => x.pivot).map((x) => ({ id: x.id, date: x.date, texte: x.texte, pourquoi: x.pourquoi || "", base: x.base || "", effet: x.effet || "", relu: x.relu !== false }));
+  const autresDecisions = decisions.filter((x) => !x.pivot).map((x) => ({ date: x.date, texte: x.texte, relu: x.relu !== false }));
+
+  const situations = membres.map((m) => ({
+    prenom: m.nom,
+    liste: db.situations.filter((s) => s.membre_id === m.id).sort((a, b) => a.date.localeCompare(b.date)).map((s) => ({
+      id: s.id, date: s.date, titre: s.titre, fait: s.ce_que_jai_fait || "", appris: s.apprentissage || "", echec: s.echec || "", changement: s.changement || "",
+      preuve: s.preuve || "", competences: (s.competences || []).map(nomCompetence), projet: s.projet_id ? nomProjet(s.projet_id) : "", relu: s.relu !== false, validee: !!s.validee,
+    })),
+  }));
+
+  return {
+    date: auj, membres: membres.map((m) => m.nom), equipe, lots, tachesSansLot: db.taches.filter((t) => !t.lot_id).length, tachesTotal: db.taches.length,
+    projets, ventes, entonnoir, mandats, perdus: au(["perdu"]),
+    objectif: objectif ? { titre: objectif.titre, fin: objectif.fin, description: objectif.description || "", indicateurs: indicateursDe(objectif) } : null,
+    rocket: rocket ? { titre: rocket.titre, debut: rocket.debut, fin: rocket.fin, indicateurs: indicateursDe(rocket).filter((i) => i.source === "manuel") } : null,
+    pivots, autresDecisions, situations,
+    resume: texteJury("resume")?.contenu || "", plan: texteJury("plan")?.contenu || "",
+    offres: db.offres.filter((o) => o.active).sort((a, b) => a.ordre - b.ordre).map((o) => ({ nom: o.nom, prix: prixOffreJury(o), type: o.type })),
+    images: [...idsCaptures, ...docsJury.filter((x) => estImage(x) && !idsCaptures.has(x.id)).map((x) => x.id)],
+    traces: docsJury.filter((x) => !idsCaptures.has(x.id)).map((x) => ({ id: x.id, nom: x.nom, image: estImage(x), type: libelle("typeDoc", x.type), client: x.client_id ? nomClient(x.client_id) : "Interne" })),
+    heuresTotal: [sommeDe(db.heures_lots, "heures_prevues"), sommeDe(db.heures_lots, "heures_realisees")],
+  };
+}
+
+/* Ce qui manque, avec où le remplir : sert à la liste de préparation et aux blocs « à compléter » */
+function manquesJury(d) {
+  const m = [];
+  if (!d.resume.trim()) m.push(["Texte « Nexus en 30 secondes »", "editerTexteJury", "resume"]);
+  if (!d.objectif) m.push(["Objectif « Fin de semestre » dans la page Objectifs", "lien", "#/objectifs"]);
+  if (!d.lots.length) m.push(["Lots de travail (WBS)", "nouveauLot", ""]);
+  d.lots.filter((l) => !l.saisies).forEach((l) => m.push([`Heures du lot ${l.code} ${l.nom}`, "heuresLot", l.id]));
+  if (d.tachesSansLot) m.push([`${d.tachesSansLot} tâche${d.tachesSansLot > 1 ? "s" : ""} sans lot`, "lien", "#/taches"]);
+  const visibles = d.projets.filter((p) => p.visible);
+  if (!visibles.length) m.push(["Choisir les réalisations à montrer (case « Montrer au jury » du projet)", "lien", "#/projets"]);
+  visibles.filter((p) => !p.besoin || !p.livrable).forEach((p) => m.push([`${p.nom} : besoin et livrable pour le jury`, "modifierProjet", p.id]));
+  visibles.filter((p) => !p.captures.length && !p.demo).forEach((p) => m.push([`${p.nom} : une capture ou un lien de démo`, "modifierProjet", p.id]));
+  if (!d.pivots.length) m.push(["Décisions clés et pivots (case « Pivot » dans le registre des décisions)", "lien", "#/reunions"]);
+  d.pivots.filter((p) => !p.pourquoi || !p.base || !p.effet).forEach((p) => m.push([`Décision du ${dateFr(p.date)} : pourquoi, base ou effet`, "modifierDecision", p.id]));
+  d.situations.filter((s) => !s.liste.length).forEach((s) => m.push([`Situations apprenantes ${deNom(s.prenom)}`, "lien", "#/situations"]));
+  d.situations.flatMap((s) => s.liste).filter((s) => !s.echec || !s.changement).forEach((s) => m.push([`Situation « ${s.titre} » : ce qui n’a pas marché, ce qu’on a changé`, "modifierSituation", s.id]));
+  if (!d.plan.trim()) m.push(["Texte « Plan d’action à 3 et 6 mois »", "editerTexteJury", "plan"]);
+  return m;
+}
+function brouillonsJury(d) {
+  return [
+    ...d.pivots.filter((p) => !p.relu).map((p) => [`Décision du ${dateFr(p.date)}`, "modifierDecision", p.id]),
+    ...d.autresDecisions.filter((p) => !p.relu).map((p) => [`Décision du ${dateFr(p.date)}`, "lien", "#/reunions"]),
+    ...d.situations.flatMap((s) => s.liste.filter((x) => !x.relu).map((x) => [`Situation de ${s.prenom} : ${x.titre}`, "modifierSituation", x.id])),
+  ];
+}
+
+/* Rendu de la page jury. o.fige : version figée (fichiers intégrés) ; sinon aperçu dans le dashboard. */
+function htmlJury(d, o = {}) {
+  const e = esc;
+  const manque = (t) => `<div class="vj-manque"><b>À compléter</b>${e(t)}</div>`;
+  const brouillon = (relu) => (relu ? "" : '<span class="vj-badge corail">Brouillon à relire</span>');
+  const md = (t) => `<div class="vj-texte">${markdown(t)}</div>`;
+  const img = (id, alt) => (o.fige ? (o.images?.[id] ? `<img src="${o.images[id]}" alt="${e(alt)}" loading="lazy">` : "") : `<img data-doc-img="${id}" alt="${e(alt)}">`);
+  const fichier = (x) => (o.fige
+    ? (o.fichiers?.has(x.id) ? `<button type="button" class="vj-lien" data-fichier="${x.id}">${e(x.nom)}</button>` : `<span>${e(x.nom)} <span class="vj-muted">(fichier trop lourd pour la version en ligne)</span></span>`)
+    : `<button type="button" class="vj-lien" data-action="ouvrirDocument" data-id="${x.id}">${e(x.nom)}</button>`);
+  const lienExt = (u, t) => `<a href="${e(/^https?:\/\//.test(u) ? u : "https://" + u)}" target="_blank" rel="noopener">${e(t || u.replace(/^https?:\/\//, ""))}</a>`;
+  const h = (n) => (Number(n) || 0).toLocaleString("fr-CH", { maximumFractionDigits: 1 }) + " h";
+  const barre = (v, c) => `<span class="vj-barre"><i style="width:${c > 0 ? Math.min(100, Math.round((100 * v) / c)) : 0}%"></i></span>`;
+  const chiffre = (val, label, detail) => `<div class="vj-chiffre"><b>${val}</b><span>${e(label)}</span>${detail ? `<small>${e(detail)}</small>` : ""}</div>`;
+  const statutP = (s) => { const x = ETIQ.statutProjet[s]; return x ? `<span class="vj-badge ${x[1]}">${e(x[0])}</span>` : ""; };
+  const bloc = (n, id, titre, question, corps) => `<section class="vj-bloc" id="vj-${id}"><header><span class="vj-num">${String(n).padStart(2, "0")}</span><div><h2>${e(titre)}</h2><p class="vj-q">${e(question)}</p></div></header>${corps}</section>`;
+
+  const obj = d.objectif;
+  const iMandats = obj?.indicateurs.find((i) => /mandat/.test(i.source));
+  const iCa = obj?.indicateurs.find((i) => /^ca_/.test(i.source));
+  const livres = d.projets.filter((p) => p.livree || ["en_ligne", "maintenance", "termine"].includes(p.statut)).length;
+  const sommaire = [["resume", "Nexus en 30 secondes"], ["equipe", "Équipe et contributions"], ["livrables", "Livrables et délais"], ["suivi", "Suivi de projet (WBS)"], ["resultats", "Résultats"], ["clients", "Clients et réalisations"], ["decisions", "Décisions et pivots"], ["apprentissages", "Situations apprenantes"], ["plan", "Plan d’action"], ["liens", "Liens et traces"]];
+  const accroche = (d.resume.split("\n").find((l) => /^>\s?/.test(l)) || "").replace(/^>\s?/, "");
+
+  const couverture = `<header class="vj-couv">
+    <div class="vj-tag">Business Team Academy · HES-SO Valais · Semestre d’automne 2026</div>
+    <h1>NexusLab</h1>
+    ${accroche ? `<p class="vj-accroche">${mdEnLigne(accroche)}</p>` : ""}
+    <div class="vj-chiffres">
+      ${chiffre(iMandats ? `${iMandats.valeur} / ${fmtEntier.format(iMandats.cible)}` : String(d.mandats.length), "mandats signés", obj ? "objectif " + dateFr(obj.fin) : "")}
+      ${chiffre(iCa ? `${fmtEntier.format(iCa.valeur)} / ${fmtEntier.format(iCa.cible)}` : fmtEntier.format(d.ventes.caFacture), "CHF facturés", "objectif fin de semestre")}
+      ${chiffre(String(d.entonnoir[2][1]), "entretiens découverte", d.entonnoir[1][1] + " PME contactées")}
+      ${chiffre(String(livres), "réalisations livrées", d.projets.length + " projets suivis")}
+      ${chiffre(d.heuresTotal[1] ? fmtEntier.format(d.heuresTotal[1]) + " h" : "?", "heures réalisées", d.heuresTotal[1] ? "estimation par lot" : "à compléter")}
+    </div>
+    <p class="vj-meta"><span data-vj-version>${o.fige ? "" : "Aperçu, version non figée"}</span> · Données du dashboard au ${dateFr(d.date)} · Équipe : ${e(d.membres.join(", "))}</p>
+  </header>
+  <nav class="vj-sommaire" aria-label="Sommaire">${sommaire.map(([id, t], i) => `<a href="#vj-${id}"><span>${String(i + 1).padStart(2, "0")}</span>${e(t)}</a>`).join("")}</nav>`;
+
+  const b1 = bloc(1, "resume", "Nexus en 30 secondes", "Quelle valeur, pour quels clients, avec quels objectifs ?",
+    d.resume.trim() ? md(d.resume.split("\n").filter((l) => !/^>\s?/.test(l) || l.replace(/^>\s?/, "") !== accroche).join("\n")) : manque("Valeur apportée, clients cibles et objectifs, en 5 lignes."));
+
+  const b2 = bloc(2, "equipe", "Équipe et contributions", "Qui fait quoi, et qu’a apporté chacun personnellement ?",
+    `<p class="vj-note">Rôles au ${dateFr(d.date)}. Ils évoluent au fil du semestre. Chiffres comptés dans le dashboard : tâches où la personne est responsable ou a participé, entretiens menés, prises de contact notées, heures estimées par lot.</p>
+    <div class="vj-grille">${d.equipe.map((m) => `<article class="vj-carte vj-membre">
+      <h3>${e(m.nom)} ${m.leader ? '<span class="vj-badge corail">Leader</span>' : ""}</h3>
+      <p class="vj-role">${e(m.role) || "Rôle à préciser"}</p>
+      <dl class="vj-stats"><div><dt>Tâches faites</dt><dd>${m.faites}</dd></div><div><dt>Entretiens</dt><dd>${m.entretiens}</dd></div><div><dt>Contacts</dt><dd>${m.contacts}</dd></div><div><dt>Heures</dt><dd>${m.heuresRealisees ? fmtEntier.format(m.heuresRealisees) : "?"}</dd></div></dl>
+      ${m.lots.length ? `<p class="vj-petit"><b>Responsable de :</b> ${e(m.lots.join(", "))}</p>` : ""}
+      ${m.projets.length ? `<p class="vj-petit"><b>Mandats :</b> ${e(m.projets.join(", "))}</p>` : ""}
+      <h4>Contribution personnelle</h4>
+      ${m.exemples.length ? `<ul class="vj-liste">${m.exemples.map((t) => `<li>${e(t)}</li>`).join("")}</ul>` : manque("Tâches réalisées par " + m.prenom)}
+      ${m.faites > m.exemples.length ? `<p class="vj-petit vj-muted">et ${m.faites - m.exemples.length} autre${m.faites - m.exemples.length > 1 ? "s" : ""} tâche${m.faites - m.exemples.length > 1 ? "s" : ""} terminée${m.faites - m.exemples.length > 1 ? "s" : ""}</p>` : ""}
+    </article>`).join("")}</div>`);
+
+  const b3 = bloc(3, "livrables", "Livrables et délais", "Qu’était-il prévu de livrer, quand, et qu’est-ce qui a été livré ?",
+    d.projets.length ? `<div class="vj-table"><table><thead><tr><th>Livrable</th><th>Pour</th><th>Équipe</th><th>Prévu</th><th>Livré</th><th>État</th></tr></thead><tbody>
+      ${d.projets.map((p) => `<tr><td><b>${e(p.nom)}</b><br><span class="vj-muted">${e(p.type)}</span></td><td>${e(p.client || "Interne")}</td><td>${e(p.equipe.join(", "))}</td><td class="num">${p.prevue ? dateFr(p.prevue) : "?"}</td><td class="num">${p.livree ? dateFr(p.livree) : ""}</td>
+        <td>${statutP(p.statut)} <span class="vj-etat ${p.etat[0]}">${e(p.etat[1])}</span></td></tr>`).join("")}
+    </tbody></table></div>` : manque("Aucun projet dans le dashboard."));
+
+  const b4 = bloc(4, "suivi", "Suivi de projet (WBS)", "Comment le travail est découpé, qui en répond, heures prévues et réalisées.",
+    d.lots.length ? `<div class="vj-table"><table><thead><tr><th>Lot</th><th>Responsable</th><th>Livrables</th><th class="num">Tâches</th><th class="num">Prévu</th><th class="num">Réalisé</th><th></th></tr></thead><tbody>
+      ${d.lots.map((l) => `<tr><td><b>${e(l.code)}</b> ${e(l.nom)}${l.description ? `<br><span class="vj-muted">${e(l.description)}</span>` : ""}</td><td>${e(l.responsable)}</td>
+        <td>${l.livrables.length ? `<ul class="vj-liste serre">${l.livrables.map((x) => `<li>${e(x)}</li>`).join("")}</ul>` : '<span class="vj-muted">?</span>'}</td>
+        <td class="num">${l.faites} / ${l.taches}</td><td class="num">${l.saisies ? h(l.prevues) : "?"}</td><td class="num">${l.saisies ? h(l.realisees) : "?"}</td><td style="min-width:90px">${l.saisies ? barre(l.realisees, l.prevues) : ""}</td></tr>`).join("")}
+      <tr class="vj-total"><td colspan="3">Total</td><td class="num">${d.lots.reduce((s, l) => s + l.faites, 0)} / ${d.lots.reduce((s, l) => s + l.taches, 0)}</td><td class="num">${h(d.heuresTotal[0])}</td><td class="num">${h(d.heuresTotal[1])}</td><td>${barre(d.heuresTotal[1], d.heuresTotal[0])}</td></tr>
+    </tbody></table></div>
+    <h3>Heures par personne et par lot (prévu / réalisé)</h3>
+    <div class="vj-table"><table><thead><tr><th>Lot</th>${d.membres.map((n) => `<th class="num">${e(n)}</th>`).join("")}</tr></thead><tbody>
+      ${d.lots.map((l) => `<tr><td>${e(l.code)} ${e(l.nom)}</td>${l.parMembre.map((x) => `<td class="num">${x ? `${fmtEntier.format(x[0])} / ${fmtEntier.format(x[1])}` : '<span class="vj-muted">·</span>'}</td>`).join("")}</tr>`).join("")}
+      <tr class="vj-total"><td>Total</td>${d.equipe.map((m) => `<td class="num">${fmtEntier.format(m.heuresPrevues)} / ${fmtEntier.format(m.heuresRealisees)}</td>`).join("")}</tr>
+    </tbody></table></div>
+    <p class="vj-note">Les heures n’ont pas été pointées au jour le jour pendant le semestre. Ce sont des estimations faites après coup, par lot et par personne, à partir des traces du dashboard (tâches, entretiens, contacts, historique du code). C’est une limite de notre suivi, que nous corrigeons pour le semestre suivant.</p>
+    ${d.lots.some((l) => l.bases.length) ? `<details class="vj-bases"><summary>Comment les heures ont été estimées</summary><ul class="vj-liste">${d.lots.flatMap((l) => l.bases.map(([p, b]) => `<li><b>${e(l.code)}, ${e(p)} :</b> ${e(b)}</li>`)).join("")}</ul></details>` : ""}
+    ${d.tachesSansLot ? manque(`${d.tachesSansLot} tâche${d.tachesSansLot > 1 ? "s" : ""} sur ${d.tachesTotal} pas encore rangée${d.tachesSansLot > 1 ? "s" : ""} dans un lot.`) : ""}`
+    : manque("Lots de travail (WBS), responsables et heures."));
+
+  const v = d.ventes;
+  const indic = (i) => { const pct = i.cible > 0 ? Math.min(100, Math.round((100 * i.valeur) / i.cible)) : 0; const val = /^ca_/.test(i.source) ? fmtEntier.format(i.valeur) : i.valeur;
+    return `<div class="vj-indic"><div class="vj-indic-tete"><span>${e(i.libelle)}</span><b>${val} / ${fmtEntier.format(i.cible)}${i.unite ? " " + e(i.unite) : ""}</b></div>${barre(i.valeur, i.cible)}<small>${pct} %</small></div>`; };
+  const maxEnt = Math.max(1, ...d.entonnoir.map((x) => x[1]));
+  const b5 = bloc(5, "resultats", "Résultats", "Offres, prospects, clients, ventes, pertes et profits, comparés à l’objectif.",
+    `${obj ? `<h3>Objectif ${e(obj.titre.toLowerCase())} (au ${dateFr(obj.fin)})</h3>${obj.description ? `<p class="vj-petit">${e(obj.description)}</p>` : ""}<div class="vj-indics">${obj.indicateurs.map(indic).join("")}</div>` : manque("Objectif de fin de semestre.")}
+    <div class="vj-deux">
+      <div><h3>De la prospection au mandat</h3><div class="vj-entonnoir">${d.entonnoir.map(([l, n]) => `<div><span>${e(l)}</span><span class="vj-barre"><i style="width:${Math.round((100 * n) / maxEnt)}%"></i></span><b>${n}</b></div>`).join("")}</div>
+        <p class="vj-petit">${d.perdus} PME perdue${d.perdus > 1 ? "s" : ""}. Mandats comptés (internes compris) : ${e(d.mandats.map((m) => m.nom + (m.interne ? " (interne)" : "")).join(", ") || "aucun")}.</p></div>
+      <div><h3>Ventes, pertes et profits</h3><table class="vj-pp"><tbody>
+        <tr><td>Devis émis</td><td class="num">${v.devisEmis}</td></tr>
+        <tr><td>Devis acceptés</td><td class="num">${v.devisAcceptes} · ${chfCourt(v.montantAccepte)}</td></tr>
+        <tr><td>Chiffre d’affaires facturé</td><td class="num">${chfCourt(v.caFacture)}</td></tr>
+        <tr><td>Dont encaissé</td><td class="num">${chfCourt(v.caEncaisse)}</td></tr>
+        <tr><td>Dépenses</td><td class="num">− ${chfCourt(v.depenses)}</td></tr>
+        <tr class="vj-total"><td>Résultat (facturé moins dépenses)</td><td class="num">${chfCourt(v.resultat)}</td></tr>
+      </tbody></table>
+      <p class="vj-note">Montants hors taxes, tirés des devis, factures et dépenses du dashboard.${v.facturesBrouillon ? ` ${v.facturesBrouillon} facture${v.facturesBrouillon > 1 ? "s" : ""} encore en brouillon, pas comptée${v.facturesBrouillon > 1 ? "s" : ""}.` : ""}</p></div>
+    </div>
+    ${d.rocket && d.rocket.indicateurs.length ? `<h3>${e(d.rocket.titre)} (${dateFr(d.rocket.debut)} au ${dateFr(d.rocket.fin)})</h3><div class="vj-indics">${d.rocket.indicateurs.map(indic).join("")}</div>` : ""}`);
+
+  const visibles = d.projets.filter((p) => p.visible);
+  const b6 = bloc(6, "clients", "Clients et réalisations", "Pour chaque client : le besoin, ce qu’on a livré, où on en est.",
+    visibles.length ? `<div class="vj-grille large">${visibles.map((p) => `<article class="vj-carte vj-client">
+      <div class="vj-client-tete"><h3>${e(p.client || p.nom)}</h3>${statutP(p.statut)}</div>
+      <p class="vj-muted vj-petit">${e([p.type, p.equipe.join(", ")].filter(Boolean).join(" · "))}</p>
+      ${p.besoin ? `<h4>Besoin</h4><p>${e(p.besoin)}</p>` : manque("Besoin du client")}
+      ${p.livrable ? `<h4>Livrable</h4><p>${e(p.livrable)}</p>` : manque("Ce qu’on a livré")}
+      <p class="vj-petit"><b>État :</b> ${e(p.etat[1])}${p.prevue ? `, prévu le ${dateFr(p.prevue)}` : ""}${p.demo ? ` · Démo : ${lienExt(p.demo)}` : ""}</p>
+      ${p.captures.length ? `<div class="vj-captures">${p.captures.map((c) => `<figure>${img(c.id, c.nom)}<figcaption>${e(c.nom.replace(/\.[a-z0-9]+$/i, ""))}</figcaption></figure>`).join("")}</div>` : ""}
+    </article>`).join("")}</div><p class="vj-note">Aucune coordonnée de client n’est publiée.</p>` : manque("Réalisations à montrer."));
+
+  const b7 = bloc(7, "decisions", "Décisions clés et pivots", "Ce qu’on a changé, pourquoi, sur quelle base, avec quel effet.",
+    (d.pivots.length ? `<ol class="vj-pivots">${d.pivots.map((p) => `<li class="vj-carte"><div class="vj-pivot-tete"><span class="vj-date">${dateFr(p.date)}</span>${brouillon(p.relu)}</div><h3>${e(p.texte)}</h3>
+      <dl class="vj-pqe"><div><dt>Pourquoi</dt><dd>${p.pourquoi ? e(p.pourquoi) : manque("Pourquoi")}</dd></div><div><dt>Sur quelle base</dt><dd>${p.base ? e(p.base) : manque("Sur quelle base")}</dd></div><div><dt>Effet</dt><dd>${p.effet ? e(p.effet) : manque("Effet")}</dd></div></dl></li>`).join("")}</ol>` : manque("Décisions clés et pivots."))
+    + (d.autresDecisions.length ? `<h3>Autres décisions du registre</h3><ul class="vj-liste">${d.autresDecisions.map((x) => `<li><span class="vj-date">${dateFr(x.date)}</span> ${e(x.texte)} ${brouillon(x.relu)}</li>`).join("")}</ul>` : ""));
+
+  const b8 = bloc(8, "apprentissages", "Situations apprenantes", "Qui a appris quoi, ce qui n’a pas marché et ce qu’on a changé.",
+    d.situations.map((s) => `<h3 class="vj-personne">${e(s.prenom)}</h3>${s.liste.length ? s.liste.map((x) => `<article class="vj-carte vj-situation">
+      <div class="vj-pivot-tete"><span class="vj-date">${dateFr(x.date)}</span>${x.projet ? `<span class="vj-muted vj-petit">${e(x.projet)}</span>` : ""}${brouillon(x.relu)}${x.validee ? '<span class="vj-badge vert">Validée par le coach</span>' : ""}</div>
+      <h4 class="vj-sit-titre">${e(x.titre)}</h4>
+      <dl class="vj-pqe">${x.fait ? `<div><dt>Ce que j’ai fait</dt><dd>${e(x.fait)}</dd></div>` : ""}<div><dt>Ce que j’ai appris</dt><dd>${x.appris ? e(x.appris) : manque("Apprentissage")}</dd></div>
+        <div><dt>Ce qui n’a pas marché</dt><dd>${x.echec ? e(x.echec) : manque("Ce qui n’a pas marché")}</dd></div><div><dt>Ce qu’on a changé</dt><dd>${x.changement ? e(x.changement) : manque("Ce qu’on a changé")}</dd></div></dl>
+      ${x.competences.length ? `<p class="vj-petit"><b>Compétences BTA :</b> ${e(x.competences.join(", "))}</p>` : ""}${x.preuve ? `<p class="vj-petit"><b>Trace :</b> ${e(x.preuve)}</p>` : ""}
+    </article>`).join("") : manque("Situations apprenantes " + deNom(s.prenom))}`).join(""));
+
+  const b9 = bloc(9, "plan", "Plan d’action à 3 et 6 mois", "Ce qu’on fait ensuite, avec quels objectifs.",
+    d.plan.trim() ? md(d.plan) : manque("Plan d’action à 3 mois et à 6 mois."));
+
+  const demos = d.projets.filter((p) => p.visible && p.demo);
+  const imagesTraces = d.traces.filter((x) => x.image), autresTraces = d.traces.filter((x) => !x.image);
+  const b10 = bloc(10, "liens", "Liens et traces", "Pour aller plus loin, sans se noyer.",
+    `<div class="vj-deux"><div><h3>En ligne</h3><ul class="vj-liste"><li>Site : ${lienExt("https://nexus-lab.ch", "nexus-lab.ch")}</li>${demos.map((p) => `<li>${e(p.client || p.nom)} : ${lienExt(p.demo)}</li>`).join("")}</ul>
+      <h3>Traces clés</h3>${autresTraces.length ? `<ul class="vj-liste">${autresTraces.map((x) => `<li>${fichier(x)} <span class="vj-muted">${e(x.type)}${x.client && x.client !== "Interne" ? ", " + e(x.client) : ""}</span></li>`).join("")}</ul>` : manque("Devis type, maquettes et autres traces (case « Montrer au jury » du document).")}</div>
+      <div><h3>Grille tarifaire</h3>${d.offres.length ? `<table class="vj-pp"><tbody>${d.offres.map((x) => `<tr><td>${e(x.nom)}${x.type === "option" ? ' <span class="vj-muted">(option)</span>' : ""}</td><td class="num">${e(x.prix)}</td></tr>`).join("")}</tbody></table>` : manque("Grille tarifaire.")}</div></div>
+    ${imagesTraces.length ? `<div class="vj-captures">${imagesTraces.map((x) => `<figure>${img(x.id, x.nom)}<figcaption>${e(x.nom.replace(/\.[a-z0-9]+$/i, ""))}</figcaption></figure>`).join("")}</div>` : ""}`);
+
+  return `<div class="vj">${couverture}${b1}${b2}${b3}${b4}${b5}${b6}${b7}${b8}${b9}${b10}
+    <footer class="vj-pied">Page générée à partir du dashboard interne de NexusLab. Les chiffres sont ceux enregistrés au fil du semestre, sans retouche. Les cadres « À compléter » signalent une information qui manque.<span data-vj-pied></span></footer></div>`;
+}
+
+const CSS_JURY = `
+.vj{--g:#1D1D1F;--g2:#515154;--g3:#6E6E73;--fond:#F4F3F0;--carte:#fff;--ligne:#E6E3DE;--c:#FF5F57;--ct:#C43A32;--cd:#FFE3E1;
+  font-family:Manrope,system-ui,-apple-system,sans-serif;color:var(--g);background:var(--fond);line-height:1.55;font-size:15px;max-width:1100px;margin:0 auto;padding:28px 28px 56px;text-align:left}
+.vj *{box-sizing:border-box}
+.vj h1,.vj h2,.vj h3,.vj h4{color:var(--g);font-family:inherit}
+.vj a{color:var(--g);text-decoration-color:var(--c);text-underline-offset:3px}
+.vj-couv{background:#1D1D1F;color:#FAF9F7;border-radius:24px;padding:34px 36px 26px;position:relative;overflow:hidden}
+.vj-couv::after{content:"";position:absolute;right:-80px;top:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,95,87,.35),transparent)}
+.vj-couv h1{color:#FAF9F7;font-size:2.6rem;letter-spacing:-.035em;line-height:1.05;margin:10px 0 8px}
+.vj-tag{font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#FF8A84}
+.vj-accroche{font-size:1.15rem;max-width:720px;color:#E5E5EA;margin:0 0 22px}
+.vj-chiffres{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;position:relative;z-index:1}
+.vj-chiffre{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px}
+.vj-chiffre b{display:block;font-size:1.55rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2}
+.vj-chiffre span{display:block;font-size:.8rem;font-weight:700;color:#E5E5EA}
+.vj-chiffre small{display:block;font-size:.72rem;color:#98989D;margin-top:2px}
+.vj-meta{font-size:.76rem;color:#98989D;margin:18px 0 0}
+.vj-sommaire{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:16px 0 4px}
+.vj-sommaire a{display:flex;gap:8px;align-items:baseline;text-decoration:none;font-size:.8rem;font-weight:700;padding:8px 10px;border-radius:12px;background:var(--carte);border:1px solid var(--ligne)}
+.vj-sommaire a span{color:var(--ct);font-size:.7rem;font-variant-numeric:tabular-nums}
+.vj-sommaire a:hover{border-color:var(--c)}
+.vj-bloc{background:var(--carte);border:1px solid var(--ligne);border-radius:20px;padding:26px 28px;margin-top:16px;scroll-margin-top:72px}
+.vj-bloc>header{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+.vj-num{font-weight:800;font-size:.85rem;color:var(--ct);background:var(--cd);border-radius:10px;padding:4px 8px;font-variant-numeric:tabular-nums;margin-top:3px}
+.vj h2{font-size:1.4rem;margin:0;letter-spacing:-.02em;line-height:1.25}
+.vj h3{font-size:1rem;margin:20px 0 8px;letter-spacing:-.01em}
+.vj h4{font-size:.74rem;text-transform:uppercase;letter-spacing:.1em;color:var(--g3);margin:14px 0 4px}
+.vj-q{color:var(--g3);font-size:.86rem;margin:2px 0 0}
+.vj p{margin:6px 0}
+.vj-petit{font-size:.84rem}
+.vj-muted{color:var(--g3)}
+.vj-note{font-size:.8rem;color:var(--g3);margin:10px 0}
+.vj-texte p,.vj-texte li{max-width:760px}.vj-texte h2{font-size:1.1rem;margin:18px 0 6px}.vj-texte h3{margin:14px 0 4px}
+.vj-texte blockquote{margin:10px 0;border-left:3px solid var(--c);padding:2px 0 2px 14px;font-weight:600}
+.vj table{width:100%;border-collapse:collapse;font-size:.86rem}
+.vj th{text-align:left;font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--g3);border-bottom:1px solid var(--ligne-forte,#D1CDC6);padding:7px 8px;font-weight:800}
+.vj td{border-bottom:1px solid var(--ligne);padding:9px 8px;vertical-align:top}
+.vj .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vj th.num{text-align:right}
+.vj-total td{font-weight:800;border-bottom:0;border-top:1.5px solid var(--g)}
+.vj-table{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.vj-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.vj-grille.large{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.vj-carte{border:1px solid var(--ligne);border-radius:16px;padding:16px 18px;background:#FFFEFC}
+.vj-carte h3{margin:0 0 2px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vj-role{font-size:.84rem;color:var(--g2);margin:0 0 10px}
+.vj-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 10px}
+.vj-stats div{background:var(--fond);border-radius:10px;padding:6px 8px}
+.vj-stats dt{font-size:.62rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--g3)}
+.vj-stats dd{margin:0;font-size:1.15rem;font-weight:800;font-variant-numeric:tabular-nums}
+.vj-liste{margin:4px 0;padding-left:18px}.vj-liste li{margin:3px 0;font-size:.86rem}.vj-liste.serre li{margin:0}
+.vj-badge{display:inline-block;font-size:.68rem;font-weight:800;border-radius:999px;padding:2px 9px;background:#EDEEF0;color:#515154;white-space:nowrap;vertical-align:middle}
+.vj-badge.vert{background:#E4EFE7;color:#2F6544}.vj-badge.bleu{background:#E7EDF7;color:#34548A}.vj-badge.violet{background:#EEEAF8;color:#5A4699}
+.vj-badge.jaune{background:#FAF0DA;color:#80560A}.vj-badge.corail{background:#FFE3E1;color:#C43A32}
+.vj-etat{font-size:.8rem;font-weight:700;margin-left:4px}.vj-etat.ok{color:#2F6544}.vj-etat.retard{color:#A3241A}.vj-etat.cours{color:var(--g2)}
+.vj-manque{border:1.5px dashed #D9A23A;background:#FAF0DA;color:#80560A;border-radius:12px;padding:8px 12px;font-size:.82rem;margin:6px 0}
+.vj-manque b{margin-right:8px;text-transform:uppercase;font-size:.66rem;letter-spacing:.1em}
+.vj-barre{display:block;height:7px;background:#ECEAE5;border-radius:999px;overflow:hidden;margin-top:6px}
+.vj-barre i{display:block;height:100%;background:var(--c);border-radius:999px;min-width:2px}
+.vj-indics{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.vj-indic{border:1px solid var(--ligne);border-radius:14px;padding:12px 14px}
+.vj-indic-tete{display:flex;justify-content:space-between;gap:8px;font-size:.86rem}.vj-indic-tete b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.vj-indic small{font-size:.72rem;color:var(--g3)}
+.vj-deux{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.vj-deux>*{min-width:0}.vj-pp .num{white-space:normal}
+.vj-entonnoir>div{display:grid;grid-template-columns:minmax(150px,1.3fr) 2fr 36px;gap:10px;align-items:center;font-size:.86rem;padding:4px 0}
+.vj-entonnoir .vj-barre{margin:0;height:10px}.vj-entonnoir b{text-align:right;font-variant-numeric:tabular-nums}
+.vj-pp td{padding:7px 4px}
+.vj-client-tete{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.vj-captures{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:12px}
+.vj-captures figure{margin:0}.vj-captures img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:10px;border:1px solid var(--ligne);background:var(--fond);display:block}
+.vj-captures figcaption{font-size:.72rem;color:var(--g3);margin-top:4px}
+.vj-pivots{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.vj-pivot-tete{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.vj-date{font-size:.74rem;font-weight:800;color:var(--ct);font-variant-numeric:tabular-nums}
+.vj-pqe{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;margin:10px 0 4px}
+.vj-pqe dt{font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--g3)}
+.vj-pqe dd{margin:2px 0 0;font-size:.86rem}
+.vj-personne{font-size:1.1rem;border-bottom:2px solid var(--c);display:inline-block;padding-bottom:2px;margin-top:22px}
+.vj-situation{margin-top:10px}.vj-sit-titre{font-size:.98rem;text-transform:none;letter-spacing:-.01em;color:var(--g);margin:2px 0 0}
+.vj-lien{background:none;border:0;padding:0;font:inherit;color:var(--g);text-decoration:underline;text-decoration-color:var(--c);text-underline-offset:3px;cursor:pointer;text-align:left}
+.vj-bases summary{cursor:pointer;font-size:.84rem;font-weight:700;margin-top:6px}
+.vj-pied{margin-top:24px;font-size:.76rem;color:var(--g3);text-align:center}
+@media (max-width:900px){.vj-chiffres{grid-template-columns:repeat(3,1fr)}.vj-sommaire{grid-template-columns:repeat(2,1fr)}.vj-deux{grid-template-columns:1fr}}
+@media (max-width:600px){.vj{padding:12px 12px 40px;font-size:14px}.vj-couv{padding:24px 20px}.vj-couv h1{font-size:2rem}.vj-chiffres{grid-template-columns:repeat(2,1fr)}.vj-bloc{padding:18px 16px}.vj-stats{grid-template-columns:repeat(2,1fr)}.vj-entonnoir>div{grid-template-columns:1fr 1fr 30px}}
+@media print{
+  @page{size:A4;margin:14mm 13mm 16mm}
+  .vj{background:#fff;padding:0;max-width:none;font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .vj-sommaire{display:none}
+  .vj-couv{border-radius:14px;padding:22px 24px}
+  .vj-chiffres{grid-template-columns:repeat(5,1fr)}
+  .vj-bloc{border:0;border-top:1.5px solid var(--g);border-radius:0;padding:12pt 0 0;margin-top:16pt}
+  .vj-bloc>header,.vj h3,.vj h4{break-after:avoid}
+  .vj-carte,.vj-indic,tr,.vj-captures figure,.vj-manque{break-inside:avoid}
+  #vj-equipe,#vj-suivi,#vj-clients,#vj-decisions,#vj-apprentissages{break-before:page}
+  .vj-table{overflow:visible}
+  .vj-deux{grid-template-columns:1fr 1fr}
+  .vj-bases{display:block}.vj-bases summary{list-style:none}
+  .vj a{text-decoration:none}
+}`;
+
+/* ---------- Page de préparation (associés) ---------- */
+function pageJury() {
+  const entete = (b = "") => `<div class="entete"><div><h1>Vue jury</h1><div class="sous-titre">La page que le jury BTA ouvre par lien, sans compte et sans accès au reste du dashboard. Elle se remplit avec nos données. Prépare ici, regarde l’aperçu, puis fige une version datée pour le dépôt.</div></div>${b}</div>`;
+  if (!estAssocie()) return entete() + `<div class="message">Réservé aux associés.</div>`;
+  if (!juryActive()) return entete() + moduleAbsent("Vue jury", "021_vue_jury.sql");
+  const d = donneesJury(), m = manquesJury(d), br = brouillonsJury(d);
+  const versions = db.vues_jury.slice().sort((a, b) => b.version - a.version);
+  const ligneAction = ([t, a, id]) => `<li>${a === "lien" ? `<a href="${id}">${esc(t)}</a>` : `<button type="button" class="lien-btn" data-action="${a}" data-id="${esc(id)}">${esc(t)}</button>`}</li>`;
+  const membres = membresJury();
+  return entete(`<div class="boutons"><button class="btn" data-action="copierLienJury">${icone("copier")}Copier le lien jury</button><button class="btn primaire" data-action="figerJury">${icone("cadenas")}Figer la version</button></div>`) + `
+  <div class="jury-prep">
+    <section class="carte"><header><h2>À compléter</h2><span class="muted petit">${m.length ? m.length + " point" + (m.length > 1 ? "s" : "") : "Rien"}</span></header>
+      ${m.length ? `<ul class="jury-liste">${m.map(ligneAction).join("")}</ul>` : '<p class="petit muted">Tout est rempli.</p>'}
+      ${br.length ? `<h3 class="jury-h3">Brouillons à relire (${br.length})</h3><p class="petit muted">Textes préparés par Claude à partir de nos données. Ouvre, corrige, puis coche « Relu » .</p><ul class="jury-liste">${br.map(ligneAction).join("")}</ul>` : ""}</section>
+    <section class="carte"><header><h2>Lots (WBS) et heures</h2><button class="btn mini" data-action="nouveauLot">${icone("plus")}Lot</button></header>
+      ${d.lots.length ? `<div class="table-wrap"><table class="liste"><thead><tr><th>Lot</th><th>Resp.</th><th class="num">Tâches</th><th class="num">Prévu</th><th class="num">Réalisé</th><th></th></tr></thead><tbody>
+        ${d.lots.map((l) => `<tr><td><button type="button" class="lien-btn" data-action="modifierLot" data-id="${l.id}"><b>${esc(l.code)}</b> ${esc(l.nom)}</button></td><td>${esc(l.responsable)}</td><td class="num">${l.faites} / ${l.taches}</td><td class="num">${l.saisies ? heures(l.prevues) : "?"}</td><td class="num">${l.saisies ? heures(l.realisees) : "?"}</td>
+          <td><button class="btn mini" data-action="heuresLot" data-id="${l.id}">Heures</button></td></tr>`).join("")}</tbody></table></div>
+        <p class="petit muted">${d.tachesSansLot} tâche${d.tachesSansLot > 1 ? "s" : ""} sans lot. Le lot se choisit dans chaque tâche.</p>` : '<p class="petit muted">Aucun lot.</p>'}
+      <p class="petit muted">Personnes comptées : ${esc(membres.map((x) => x.nom).join(", "))}.</p></section>
+    <section class="carte"><header><h2>Textes et traces</h2></header>
+      <ul class="jury-liste">${Object.entries(JURY_TEXTES).map(([k, t]) => `<li><button type="button" class="lien-btn" data-action="editerTexteJury" data-id="${k}">${esc(t.replace("Jury : ", ""))}</button> <span class="muted petit">${texteJury(k)?.contenu ? (texteJury(k).contenu.length + " signes") : "vide"}</span></li>`).join("")}</ul>
+      <h3 class="jury-h3">Documents montrés au jury</h3>
+      <div class="jury-docs">${db.documents.slice().sort((a, b) => (b.jury - a.jury) || String(b.date).localeCompare(String(a.date))).map((x) => `<label><input type="checkbox" data-action="basculerDocJury" data-id="${x.id}"${x.jury ? " checked" : ""}> <span>${esc(x.nom)}</span> <span class="muted petit">${esc(x.client_id ? nomClient(x.client_id) : "Interne")}${x.taille ? " · " + Math.max(1, Math.round(x.taille / 1024)) + " Ko" : ""}</span></label>`).join("")}</div>
+      <p class="petit muted">Les images cochées s’affichent avec la réalisation du client. Les autres fichiers sont joints à la version figée (4 Mo au plus par fichier).</p></section>
+    <section class="carte"><header><h2>Versions figées</h2></header>
+      ${versions.length ? `<ul class="jury-versions">${versions.map((x) => `<li><b>Version ${x.version}</b> <span class="muted petit">figée le ${dateFr(x.fige_le)} à ${new Date(x.fige_le).toLocaleTimeString("fr-CH", { hour: "2-digit", minute: "2-digit" })}${x.fige_par ? " par " + esc(prenomParEmail(x.fige_par)) : ""}</span>
+        ${x.publiee ? `<a class="btn mini" href="${esc(lienJury(x.version))}" target="_blank" rel="noopener">Ouvrir</a><button class="btn mini" data-action="copierLienJury" data-id="${x.version}">Copier le lien</button><button class="btn discret mini" data-action="publierJury" data-id="${x.id}" data-valeur="0">Retirer le lien</button>` : `<span class="badge t-gris">Lien retiré</span><button class="btn discret mini" data-action="publierJury" data-id="${x.id}" data-valeur="1">Remettre en ligne</button>`}</li>`).join("")}</ul>
+        <p class="petit muted">Le lien jury sans numéro montre toujours la dernière version en ligne : ${esc(lienJury())}</p>` : '<p class="petit muted">Aucune version figée. Le lien jury affichera la première dès que tu la figes.</p>'}</section>
+  </div>
+  <div class="jury-apercu-tete"><h2>Aperçu</h2><span class="muted petit">C’est exactement ce que verra le jury (en plus : la date et le numéro de version).</span></div>
+  <div class="jury-apercu">${htmlJury(d)}</div>`;
+}
+const prenomParEmail = (email) => db.membres.find((x) => (x.email || "").toLowerCase() === String(email).toLowerCase())?.nom || email;
+const apercuImages = new Map();
+async function brancherJury() {
+  for (const a of $$('.jury-apercu a[href^="#vj-"]')) a.addEventListener("click", (e) => { e.preventDefault(); $(a.getAttribute("href"))?.scrollIntoView({ behavior: "smooth", block: "start" }); });
+  for (const el of $$("img[data-doc-img]")) {
+    const id = el.dataset.docImg;
+    if (apercuImages.has(id)) { el.src = apercuImages.get(id); continue; }
+    const x = parId("documents", id);
+    if (!x) continue;
+    try { const { data, error } = await sb.storage.from(CONFIG.bucket).download(x.fichier_path); if (error) throw error; const u = URL.createObjectURL(data); apercuImages.set(id, u); el.src = u; }
+    catch (err) { console.warn("Image jury", err); }
+  }
+}
+function blobEnBase64(blob) {
+  return new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => ko(r.error); r.readAsDataURL(blob); });
+}
+async function figerJury() {
+  if (!estAssocie() || !juryActive()) { toast("Réservé aux associés, après la migration 021.", "erreur"); return; }
+  const d = donneesJury(), m = manquesJury(d), br = brouillonsJury(d);
+  const avert = [m.length ? `${m.length} point${m.length > 1 ? "s" : ""} encore « à compléter » (ils resteront visibles pour le jury)` : "", br.length ? `${br.length} brouillon${br.length > 1 ? "s" : ""} pas encore relu${br.length > 1 ? "s" : ""}` : ""].filter(Boolean);
+  if (!(await confirmer(`Figer une nouvelle version de la vue jury ? Elle sera datée et ne pourra plus être modifiée, et le lien jury la montrera.${avert.length ? " Attention : " + avert.join(", ") + "." : ""}`, "Figer"))) return;
+  toast("Préparation de la version...");
+  try {
+    const images = {}, fichiers = [], ids = new Set();
+    const lire = async (id) => { const x = parId("documents", id); if (!x) return null; const { data, error } = await sb.storage.from(CONFIG.bucket).download(x.fichier_path); if (error) throw error; return [x, data]; };
+    for (const id of d.images) { const r = await lire(id); if (r && r[1].size <= JURY_MAX_FICHIER) images[id] = await blobEnBase64(r[1]); }
+    for (const t of d.traces.filter((x) => !x.image)) {
+      const r = await lire(t.id);
+      if (!r || r[1].size > JURY_MAX_FICHIER) continue;
+      fichiers.push({ id: t.id, nom: r[0].nom, mime: r[0].mime || r[1].type || "application/octet-stream", donnees: (await blobEnBase64(r[1])).split(",")[1] });
+      ids.add(t.id);
+    }
+    const html = htmlJury(d, { fige: true, images, fichiers: ids });
+    const { data, error } = await sb.from("vues_jury").insert({ contenu: { html, css: CSS_JURY, fichiers, donnees_au: d.date } }).select("id,version,fige_le,fige_par,publiee").single();
+    if (error) throw error;
+    db.vues_jury.push(data);
+    rendre();
+    toast(`Version ${data.version} figée.`);
+    window.open(lienJury(data.version), "_blank", "noopener");
+  } catch (err) { toast(msgErreur(err), "erreur"); }
+}
+async function publierJury(id, valeur) {
+  try { await enregistrer("vues_jury", { publiee: valeur === "1" }, id); await charger("vues_jury"); rendre(); toast(valeur === "1" ? "Lien remis en ligne." : "Lien retiré : cette version n’est plus visible."); }
+  catch (err) { toast(msgErreur(err), "erreur"); }
+}
+async function copierLienJury(v) {
+  try { await navigator.clipboard.writeText(lienJury(v)); toast("Lien copié : " + lienJury(v)); } catch { toast(lienJury(v)); }
+}
+async function editerTexteJury(cle) {
+  let p = texteJury(cle);
+  if (!p) {
+    try { p = await enregistrer("pages", { titre: JURY_TEXTES[cle], categorie: "bta", contenu: "", modifie_par: moi()?.id || null }); }
+    catch (err) { toast(msgErreur(err), "erreur"); return; }
+  }
+  editerPage(p.id);
+}
+async function basculerDocJury(id) {
+  const x = parId("documents", id);
+  try { await enregistrer("documents", { jury: !x.jury }, id); rendre(); } catch (err) { toast(msgErreur(err), "erreur"); }
+}
+const champsLot = () => [
+  { nom: "code", label: "Code", requis: true, placeholder: "L1" },
+  { nom: "nom", label: "Nom du lot", requis: true, placeholder: "Prospection et ventes" },
+  { nom: "responsable_id", label: "Responsable", type: "select", options: optMembres() },
+  { nom: "ordre", label: "Ordre", type: "number", step: "1", defaut: 0 },
+  { nom: "description", label: "Contenu du lot", type: "textarea", pleine: true, rows: 2 },
+  { nom: "livrables", label: "Livrables (un par ligne)", type: "textarea", pleine: true, rows: 4 },
+];
+function editerLot(id) {
+  const l = parId("lots", id);
+  formulaire({
+    titre: l ? "Modifier le lot" : "Nouveau lot", champs: champsLot(), valeurs: l || { ordre: db.lots.length + 1, code: "L" + (db.lots.length + 1) },
+    enregistrer: async (v) => { await enregistrer("lots", v, id); toast("Lot enregistré."); },
+    supprimer: l ? () => supprimerLigne("lots", id) : null,
+  });
+}
+function editerHeuresLot(lotId) {
+  const l = parId("lots", lotId);
+  if (!l) return;
+  const membres = membresJury();
+  const champs = membres.flatMap((m) => {
+    const x = db.heures_lots.find((y) => y.lot_id === lotId && y.membre_id === m.id) || {};
+    return [{ type: "separateur" },
+      { nom: "p_" + m.id, label: `${m.nom} : heures prévues`, type: "number", step: "0.5", min: 0, valeur: x.heures_prevues },
+      { nom: "r_" + m.id, label: `${m.nom} : heures réalisées`, type: "number", step: "0.5", min: 0, valeur: x.heures_realisees },
+      { nom: "b_" + m.id, label: "Comment c’est estimé", pleine: true, placeholder: "Ex. 4 jours de Rocket Week à 7 h", valeur: x.base }];
+  });
+  formulaire({
+    titre: `Heures du lot ${l.code} ${l.nom}`, champs, large: true,
+    valeurs: Object.fromEntries(champs.filter((c) => c.nom).map((c) => [c.nom, c.valeur])),
+    enregistrer: async (v) => {
+      for (const m of membres) {
+        const x = db.heures_lots.find((y) => y.lot_id === lotId && y.membre_id === m.id);
+        const ligne = { lot_id: lotId, membre_id: m.id, heures_prevues: v["p_" + m.id], heures_realisees: v["r_" + m.id], base: v["b_" + m.id] };
+        const videe = ligne.heures_prevues == null && ligne.heures_realisees == null && !ligne.base;
+        if (x && videe) await supprimerLigne("heures_lots", x.id);
+        else if (!videe) await enregistrer("heures_lots", ligne, x?.id);
+      }
+      toast("Heures enregistrées.");
+    },
+  });
+}
+
+document.head.insertAdjacentHTML("beforeend", `<style id="css-jury">${CSS_JURY}</style>`);
+
+/* ==========================================================================
    Actions (boutons) et filtres : délégation d'événements
    ========================================================================== */
 const ACTIONS = {
@@ -5062,6 +5650,14 @@ const ACTIONS = {
   modifierRessource: (ds) => editerRessource(ds.id),
   nouvelleSituation: () => editerSituation(),
   modifierSituation: (ds) => editerSituation(ds.id),
+  figerJury: () => figerJury(),
+  copierLienJury: (ds) => copierLienJury(ds.id),
+  publierJury: (ds) => publierJury(ds.id, ds.valeur),
+  editerTexteJury: (ds) => editerTexteJury(ds.id),
+  basculerDocJury: (ds) => basculerDocJury(ds.id),
+  nouveauLot: () => editerLot(null),
+  modifierLot: (ds) => editerLot(ds.id),
+  heuresLot: (ds) => editerHeuresLot(ds.id),
   basculerSituation: async (ds) => { const x = parId("situations", ds.id); try { await enregistrer("situations", { [ds.champ]: !x[ds.champ] }, x.id); rendre(); } catch (err) { toast(msgErreur(err), "erreur"); } },
   exporterSituations: () => exporterSituations(),
   nouvellePage: () => editerPage(),

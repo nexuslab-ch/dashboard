@@ -5084,6 +5084,7 @@ function donneesJury() {
     devisEmis: devis.filter((x) => x.statut !== "brouillon").length,
     devisAcceptes: devisAcceptes.length,
     montantAccepte: sommeDe(devisAcceptes, "montant_ht"),
+    aFacturer: devis.filter((x) => x.statut === "accepte").map((x) => ({ montant: Number(x.montant_ht) || 0, client: nomClient(x.client_id) })),
     caFacture: sommeDe(factures.filter((f) => ["envoye", "paye"].includes(f.statut)), "montant_ht"),
     caEncaisse: sommeDe(factures.filter((f) => f.statut === "paye"), "montant_ht"),
     facturesBrouillon: factures.filter((f) => f.statut === "brouillon").length,
@@ -5238,7 +5239,7 @@ function htmlJury(d, o = {}) {
     ${accroche ? `<p class="vj-accroche">${mdEnLigne(accroche)}</p>` : ""}
     <div class="vj-chiffres">
       ${chiffre(iMandats ? `${iMandats.valeur} / ${fmtEntier.format(iMandats.cible)}` : String(d.mandats.length), "mandats signés", obj ? "objectif " + dateFr(obj.fin) : "")}
-      ${chiffre(iCa ? `${fmtEntier.format(iCa.valeur)} / ${fmtEntier.format(iCa.cible)}` : fmtEntier.format(d.ventes.caFacture), "CHF facturés", "objectif fin de semestre")}
+      ${chiffre(iCa ? `${fmtEntier.format(iCa.valeur)} / ${fmtEntier.format(iCa.cible)}` : fmtEntier.format(d.ventes.caFacture), "CHF facturés", d.ventes.aFacturer.length ? `+ ${fmtEntier.format(d.ventes.aFacturer.reduce((s, x) => s + x.montant, 0))} signés, facturés à la livraison` : "objectif fin de semestre")}
       ${chiffre(String(d.entonnoir[2][1]), "entretiens découverte", d.entonnoir[1][1] + " PME contactées")}
       ${chiffre(String(livres), "réalisations livrées", d.projets.length + " projets suivis")}
       ${chiffre(d.heuresTotal[1] ? fmtEntier.format(d.heuresTotal[1]) + " h" : "?", "heures réalisées", d.heuresTotal[1] ? "estimation par lot" : "à compléter")}
@@ -5298,6 +5299,7 @@ function htmlJury(d, o = {}) {
       <div><h3>Ventes, pertes et profits</h3><table class="vj-pp"><tbody>
         <tr><td>Devis émis</td><td class="num">${v.devisEmis}</td></tr>
         <tr><td>Devis acceptés</td><td class="num">${v.devisAcceptes} · ${chfCourt(v.montantAccepte)}</td></tr>
+        ${v.aFacturer.map((x) => `<tr><td>Signé, facturé à la livraison${x.client ? " (" + e(x.client) + ")" : ""}</td><td class="num">${chfCourt(x.montant)}</td></tr>`).join("")}
         <tr><td>Chiffre d’affaires facturé</td><td class="num">${chfCourt(v.caFacture)}</td></tr>
         <tr><td>Dont encaissé</td><td class="num">${chfCourt(v.caEncaisse)}</td></tr>
         <tr><td>Dépenses</td><td class="num">− ${chfCourt(v.depenses)}</td></tr>

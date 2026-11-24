@@ -5122,11 +5122,11 @@ function donneesJury() {
 
   const equipe = membres.map((m) => {
     const t = db.taches.filter((x) => surTache(x, m.id));
-    const faites = t.filter((x) => x.statut === "fait").sort((a, b) => String(b.echeance || b.modifie_le || "").localeCompare(String(a.echeance || a.modifie_le || "")));
+    const faites = t.filter((x) => x.statut === "fait").sort((a, b) => (b.responsable_id === m.id) - (a.responsable_id === m.id) || String(b.echeance || "0").localeCompare(String(a.echeance || "0")));
     const h = db.heures_lots.filter((x) => x.membre_id === m.id);
     return {
       id: m.id, nom: m.nom_complet || m.nom, prenom: m.nom, role: m.role || "", leader: /leader/i.test(m.role || ""),
-      faites: faites.length, ouvertes: t.length - faites.length, exemples: faites.slice(0, 7).map((x) => x.titre),
+      faites: faites.length, ouvertes: t.length - faites.length, exemples: faites.slice(0, 8).map((x) => x.titre),
       entretiens: db.entretiens.filter((e) => e.membre_id === m.id).length,
       contacts: db.contacts_clients.filter((c) => c.membre_id === m.id).length,
       projets: db.projets.filter((p) => equipeDuProjet(p).includes(m.id)).map((p) => p.nom),

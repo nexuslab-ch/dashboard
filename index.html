@@ -1006,6 +1006,129 @@ body.avec-fond .barre, body.avec-fond .haut { background: var(--vitre); }
   .tx-champs { grid-template-columns: 1fr; gap: 6px; }
   .tx-tiroir { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 86%; transform: translateY(110%); }
 }
+
+/* ==========================================================================
+   Refonte 2 du 29.11.2026 : Ma journée distincte de Tâches, pleine largeur, verre de nuit
+   ========================================================================== */
+main#contenu { max-width: none; padding-right: 38px; }
+:root[data-theme="nuit"] { --vitre: rgba(16, 19, 34, 0.42); --vitre-forte: rgba(22, 26, 44, 0.52); --vitre-ligne: rgba(255, 255, 255, 0.08); --verre-bord: rgba(255, 255, 255, 0.10); --anneau: #151A2E; }
+body.avec-fond .carte, body.avec-fond .kpi, .tx-panneau, .ac-p { backdrop-filter: blur(24px) saturate(1.35); -webkit-backdrop-filter: blur(24px) saturate(1.35); }
+:root[data-theme="nuit"] body.avec-fond .carte, :root[data-theme="nuit"] body.avec-fond .kpi, :root[data-theme="nuit"] .tx-panneau, :root[data-theme="nuit"] .ac-p { border: 1px solid var(--verre-bord); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 40px -24px rgba(0, 0, 0, 0.6); }
+:root[data-theme="nuit"] .tx-tache, :root[data-theme="nuit"] .tx-ajout, :root[data-theme="nuit"] .tx-horloge, :root[data-theme="nuit"] .tx-cal { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+
+.ac { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+.ac-p { background: var(--vitre); border: 1px solid var(--verre-bord); border-radius: 28px; box-shadow: var(--ombre-s); padding: 22px 24px; min-width: 0; }
+.ac-p > header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.ac-p h2 { font-size: 1.05rem; margin: 0; }
+.ac-p header a { color: var(--texte-3); font-size: .85rem; font-weight: 600; text-decoration: none; }
+.ac-p header a:hover { color: var(--texte); }
+.x-sem { order: 1; } .x-argent, .x-pipe, .x-sites { order: 2; }
+.s12 { grid-column: span 12; } .s8 { grid-column: span 8; } .s6 { grid-column: span 6; } .s4 { grid-column: span 4; }
+
+/* En-tête */
+.ac-tete { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding: 26px 30px; }
+.ac-date { text-transform: uppercase; letter-spacing: .12em; font-size: .74rem; font-weight: 800; color: var(--corail); }
+.ac-tete h1 { font-size: clamp(1.8rem, 2.4vw, 2.6rem); margin: 6px 0 6px; letter-spacing: -.02em; }
+.ac-tete p { margin: 0; color: var(--texte-2); font-size: 1.02rem; }
+.ac-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.ac-btn { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 9px 16px; font-weight: 700; font-size: .9rem; cursor: pointer; text-decoration: none; background: var(--vitre-ligne); color: var(--texte); }
+.ac-btn svg { width: 16px; height: 16px; }
+.ac-btn.corail { background: var(--corail); color: #fff; }
+.ac-obj { display: flex; gap: 16px; align-items: center; text-decoration: none; color: inherit; }
+.ac-obj .anneau { width: 86px; height: 86px; font-size: 1.15rem; background: radial-gradient(closest-side, var(--anneau) 76%, transparent 78%), conic-gradient(var(--corail) calc(var(--p) * 1%), var(--vitre-ligne) 0); }
+.ac-obj small { display: block; color: var(--texte-3); font-size: .8rem; }
+.ac-obj b { font-size: 1.1rem; }
+
+/* Ligne de temps du jour */
+.ac-temps { position: relative; height: 92px; margin: 4px 0 8px; }
+.ac-heures { position: absolute; inset: 0 0 auto 0; display: flex; justify-content: space-between; font-size: .72rem; color: var(--texte-3); font-weight: 600; }
+.ac-heures span { width: 0; display: flex; justify-content: center; white-space: nowrap; }
+.ac-piste { position: absolute; left: 0; right: 0; top: 24px; height: 60px; border-radius: 16px; background: repeating-linear-gradient(90deg, var(--vitre-ligne) 0 1px, transparent 1px calc(100% / 13)); background-color: var(--vitre-ligne); }
+.ac-bloc { position: absolute; top: 6px; bottom: 6px; border-radius: 12px; background: var(--violet, #7C6BD9); color: #fff; padding: 6px 10px; overflow: hidden; text-decoration: none; font-size: .8rem; line-height: 1.25; min-width: 46px; box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .4); }
+.ac-bloc b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ac-bloc span { opacity: .85; white-space: nowrap; }
+.ac-bloc.client { background: var(--corail); }
+.ac-maint { position: absolute; top: 18px; bottom: 0; width: 2px; background: var(--corail); border-radius: 2px; }
+.ac-maint::before { content: ""; position: absolute; top: -4px; left: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--corail); }
+.ac-libre { position: absolute; inset: 24px 0 auto 0; height: 60px; display: grid; place-items: center; color: var(--texte-3); font-size: .9rem; }
+
+/* À traiter côté clients et argent */
+.ac-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-top: 14px; }
+.ac-item { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 18px; background: var(--vitre-forte); cursor: pointer; text-decoration: none; color: inherit; min-width: 0; }
+.ac-item:hover { box-shadow: inset 0 0 0 1px var(--verre-bord); }
+.ac-item i { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex: none; font-style: normal; }
+.ac-item i svg { width: 17px; height: 17px; }
+.ac-item div { min-width: 0; }
+.ac-item b { display: block; font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ac-item small { color: var(--texte-3); font-size: .8rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ton-jaune { background: rgba(240, 180, 40, .18); color: #B7800B; } .ton-rouge { background: rgba(255, 95, 87, .16); color: var(--corail); } .ton-gris { background: var(--vitre-ligne); color: var(--texte-2); }
+:root[data-theme="nuit"] .ton-jaune { color: #F4C55B; }
+.ac-calme { color: var(--texte-3); font-size: .9rem; margin-top: 14px; }
+
+/* Compteurs de tâches */
+.ac-compteurs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ac-compteurs button { border: 0; text-align: left; border-radius: 20px; padding: 14px 16px; background: var(--vitre-forte); color: var(--texte); cursor: pointer; font: inherit; }
+.ac-compteurs button:hover { box-shadow: inset 0 0 0 1px var(--verre-bord); }
+.ac-compteurs b { display: block; font-size: 1.9rem; letter-spacing: -.02em; line-height: 1.1; }
+.ac-compteurs span { color: var(--texte-3); font-size: .84rem; font-weight: 600; }
+.ac-compteurs .alerte b { color: var(--corail); }
+.ac-semaine-faites { margin-top: 14px; font-size: .84rem; color: var(--texte-3); }
+.ac-barre { height: 6px; border-radius: 9px; background: var(--vitre-ligne); overflow: hidden; margin-top: 6px; }
+.ac-barre i { display: block; height: 100%; background: var(--corail); border-radius: 9px; }
+
+/* Semaine en colonnes */
+.ac-sem { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+.ac-jour { border-radius: 20px; background: var(--vitre-forte); padding: 12px; min-height: 150px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ac-jour.auj { box-shadow: inset 0 0 0 2px var(--corail); }
+.ac-jour.weekend { opacity: .78; }
+.ac-jour h3 { margin: 0 0 4px; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--texte-3); display: flex; justify-content: space-between; align-items: baseline; }
+.ac-jour h3 b { font-size: 1.35rem; color: var(--texte); letter-spacing: 0; }
+.ac-ev { display: block; border-left: 3px solid var(--c, var(--texte-3)); padding: 3px 0 3px 8px; font-size: .82rem; text-decoration: none; color: inherit; cursor: pointer; line-height: 1.3; }
+.ac-ev b { display: block; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ac-ev small { color: var(--texte-3); }
+.ac-ev:hover b { text-decoration: underline; }
+.ac-ev.taches { border-left-style: dotted; color: var(--texte-2); }
+.ac-jour .vide { color: var(--texte-3); font-size: .8rem; margin-top: auto; }
+
+/* Argent */
+.ac-chiffres { display: grid; gap: 2px; }
+.ac-chiffres a { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--vitre-ligne); text-decoration: none; color: inherit; }
+.ac-chiffres a:last-child { border-bottom: 0; }
+.ac-chiffres span { color: var(--texte-2); font-size: .9rem; }
+.ac-chiffres b { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.ac-chiffres .alerte b { color: var(--corail); }
+.ac-big { font-size: 2rem; font-weight: 800; letter-spacing: -.02em; }
+.ac-sites a { display: flex; align-items: center; gap: 12px; padding: 9px 2px; text-decoration: none; color: inherit; border-bottom: 1px solid var(--vitre-ligne); }
+.ac-sites a:last-child { border-bottom: 0; }
+.ac-sites .n { flex: 1; min-width: 0; }
+.ac-sites .n b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ac-sites .n small { color: var(--texte-3); }
+.ac-etapes { display: flex; gap: 3px; }
+.ac-etapes i { width: 16px; height: 6px; border-radius: 4px; background: var(--vitre-ligne); }
+.ac-etapes i.ok { background: var(--corail); }
+
+@media (min-width: 1900px) {
+  .ac .x-jour { grid-column: span 6; } .ac .x-taches { grid-column: span 3; } .ac .x-argent { grid-column: span 3; order: 0; }
+  .ac .x-pipe, .ac .x-sites { grid-column: span 6; }
+  .ac-jour { min-height: 190px; }
+}
+@media (max-width: 1280px) {
+  .ac .s8, .ac .s4.x-taches { grid-column: span 12; }
+  .ac .x-argent, .ac .x-pipe { grid-column: span 6; } .ac .x-sites { grid-column: span 12; }
+  .ac-sem { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ac-compteurs { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 900px) {
+  main#contenu { padding-right: 16px; }
+  .ac { gap: 14px; }
+  .ac > * { grid-column: span 12 !important; }
+  .ac-p { padding: 18px; border-radius: 24px; }
+  .ac-tete { padding: 20px; }
+  .ac-sem { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 72%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .ac-jour { scroll-snap-align: start; min-height: 120px; }
+  .ac-compteurs { grid-template-columns: 1fr 1fr; }
+  .ac-heures span:nth-child(even) { visibility: hidden; }
+}
 </style>
 </head>
 <body>
@@ -6100,7 +6223,7 @@ const SCENES = {
   matin: { nom: "Alpes", ciel: ["#BFD8EC", "#E9EEF2", "#F7E8DB"], soleil: ["#FFF7EC", .9, .72, .30], cretes: [["#B9C6D3", .62, .16, 3], ["#9AAABB", .70, .17, 7], ["#7E8FA2", .80, .13, 11], ["#5F7186", .90, .10, 19]], neige: "#F6F8FB" },
   lac: { nom: "Léman", ciel: ["#A9C7E3", "#E4EDF4", "#FBEFE2"], soleil: ["#FFF9EF", .9, .6, .32], cretes: [["#AEBDCC", .50, .16, 2], ["#90A2B6", .57, .15, 15]], neige: "#F7F9FB", lac: true },
   soir: { nom: "Coucher", ciel: ["#4C4F86", "#C9789A", "#F6B486"], soleil: ["#FFE2B8", .95, .35, .55], cretes: [["#8C6E93", .60, .15, 4], ["#6F5680", .70, .16, 8], ["#4F3F66", .80, .12, 12], ["#33294A", .90, .10, 21]], neige: "#F3D6D9" },
-  nuit: { nom: "Nuit", ciel: ["#0B1022", "#18204A", "#2C3463"], soleil: ["#F2F4FF", .85, .78, .22], cretes: [["#2A3157", .62, .16, 5], ["#20264A", .71, .16, 9], ["#171C3A", .81, .12, 13], ["#0F132A", .91, .10, 23]], neige: "#9AA6D6", etoiles: true },
+  nuit: { nom: "Nuit", ciel: ["#0B1022", "#18204A", "#2C3463"], soleil: ["#E8ECFF", .3, .84, .14], cretes: [["#2A3157", .62, .16, 5], ["#20264A", .71, .16, 9], ["#171C3A", .81, .12, 13], ["#0F132A", .91, .10, 23]], neige: "#9AA6D6", etoiles: true },
   brume: { nom: "Brume", ciel: ["#DDE3DF", "#EEF1EC", "#F5F2EA"], soleil: ["#FFFFFF", .7, .25, .35], cretes: [["#C9D2CB", .58, .15, 6], ["#AEBCB2", .68, .16, 10], ["#8FA295", .79, .13, 14], ["#6E8475", .90, .10, 25]], neige: "#F4F6F3" },
 };
 function aleatoire(s) { return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
@@ -6383,6 +6506,124 @@ document.addEventListener("submit", async (e) => {
   }
 });
 setInterval(() => { if (lireRoute().page === "taches" && !document.activeElement?.closest("#contenu input, #contenu textarea") && !txOuverte) { const h = $(".tx-horloge"); if (h) { const d = new Date(); h.innerHTML = `${txHorloge()}<div><b>${d.toLocaleTimeString("fr-CH", { hour: "2-digit", minute: "2-digit" })}</b><span>${esc(d.toLocaleDateString("fr-CH", { weekday: "long", day: "numeric", month: "long" }))}</span></div>`; } } }, 30000);
+
+
+/* ==========================================================================
+   Refonte 2 du 29.11.2026 : « Ma journée » ne répète plus la page Tâches.
+   Ici : le temps (réunions, semaine), les clients et l'argent. Les tâches = compteurs.
+   ========================================================================== */
+const AC_COULEURS = { reunion: "#7C6BD9", relance: "#E0A526", facture: "#FF5F57", devis: "#98989D", mise_en_ligne: "#34C759", objectif: "#FF3B30", tache: "#4A90E2" };
+const AC_H0 = 7, AC_H1 = 20;
+function acTemps(reunions) {
+  const span = (AC_H1 - AC_H0) * 60, pos = (min) => Math.max(0, Math.min(100, ((min - AC_H0 * 60) / span) * 100));
+  const heures = []; for (let h = AC_H0; h <= AC_H1; h++) heures.push(`<span>${h}h</span>`);
+  const n = new Date(), mn = n.getHours() * 60 + n.getMinutes();
+  const blocs = reunions.map((r) => {
+    const p = plageHeure(r.heure); if (!p) return "";
+    const g = pos(p.debut), d = pos(p.fin);
+    return `<a class="ac-bloc${r.type === "client" ? " client" : ""}" href="#/reunions/${r.id}" style="left:${g}%;width:${Math.max(d - g, 4)}%" title="${esc(r.titre)}"><b>${esc(r.titre)}</b><span>${esc(r.heure || "")}${r.lieu ? " · " + esc(r.lieu) : ""}</span></a>`;
+  }).join("");
+  const sansHeure = reunions.filter((r) => !plageHeure(r.heure));
+  return `<div class="ac-temps"><div class="ac-heures">${heures.join("")}</div><div class="ac-piste">${blocs}</div>
+    ${!reunions.length ? '<div class="ac-libre">Aucune réunion aujourd’hui. Journée libre pour produire.</div>' : ""}
+    ${mn >= AC_H0 * 60 && mn <= AC_H1 * 60 ? `<span class="ac-maint" style="left:${pos(mn)}%" title="Maintenant"></span>` : ""}</div>
+    ${sansHeure.length ? `<div class="petit muted">Sans heure : ${sansHeure.map((r) => `<a href="#/reunions/${r.id}">${esc(r.titre)}</a>`).join(", ")}</div>` : ""}`;
+}
+function acItem(ton, ic, titre, sous, attrs) {
+  return `<div class="ac-item" ${attrs}><i class="ton-${ton}">${icone(ic)}</i><div><b>${esc(titre)}</b><small>${esc(sous || "")}</small></div></div>`;
+}
+function acSemaine(auj, m) {
+  const jours = [];
+  for (let i = 0; i < 7; i++) jours.push(ajouterJours(auj, i));
+  const ev = evenements(auj, jours[6], "").filter((e) => e.type !== "tache");
+  const taches = db.taches.filter((t) => t.statut !== "fait" && t.echeance && t.echeance >= auj && t.echeance <= jours[6] && (!m || t.responsable_id === m.id));
+  return `<div class="ac-sem">${jours.map((j) => {
+    const d = new Date(j + "T12:00:00"), we = [0, 6].includes(d.getDay());
+    const lst = ev.filter((e) => e.date === j), nt = taches.filter((t) => t.echeance === j).length;
+    const reun = (e) => e.type === "reunion" ? (db.reunions.find((r) => "#/reunions/" + r.id === e.href)?.heure || "") : "";
+    return `<div class="ac-jour${j === auj ? " auj" : ""}${we ? " weekend" : ""}"><h3>${j === auj ? "Aujourd’hui" : esc(d.toLocaleDateString("fr-CH", { weekday: "short" }).replace(".", ""))}<b>${d.getDate()}</b></h3>
+      ${lst.slice(0, 5).map((e) => `<a class="ac-ev" ${attrsEvt(e)} style="--c:${AC_COULEURS[e.type] || "#98989D"}"><b>${esc(e.titre)}</b><small>${esc(reun(e) || TYPES_EVT[e.type][0])}</small></a>`).join("")}
+      ${lst.length > 5 ? `<a class="ac-ev" href="#/agenda"><small>+ ${lst.length - 5} autres</small></a>` : ""}
+      ${nt ? `<a class="ac-ev taches" style="--c:${AC_COULEURS.tache}" data-ac-jour="${j}"><b>${nt} tâche${nt > 1 ? "s" : ""} à rendre</b></a>` : ""}
+      ${!lst.length && !nt ? '<span class="vide">Rien de prévu</span>' : ""}</div>`;
+  }).join("")}</div>`;
+}
+function pageAccueilV2() {
+  const auj = aujourdhui(), annee = auj.slice(0, 4), m = moi();
+  const prenom = m ? m.nom.split(" ")[0] : "";
+  const factures = db.devis_factures.filter((d) => d.type === "facture");
+  const devisAttente = db.devis_factures.filter((d) => d.type === "devis" && d.statut === "envoye");
+  const facturees = factures.filter((d) => ["envoye", "paye"].includes(d.statut) && (d.date_emission || "").startsWith(annee));
+  const payees = factures.filter((d) => d.statut === "paye" && (d.date_paiement || d.date_emission || "").startsWith(annee));
+  const aEncaisser = factures.filter((d) => d.statut === "envoye");
+  const facturesRetard = aEncaisser.filter((d) => d.echeance && d.echeance < auj);
+  const somme = (l) => l.reduce((s, d) => s + Number(d.montant_ttc || 0), 0);
+  const projetsEnCours = db.projets.filter((p) => PROJETS_EN_COURS.includes(p.statut));
+  const reunionsAuj = db.reunions.filter((r) => r.date === auj && (!m || !(r.participants || []).length || r.participants.includes(m.id))).sort((a, b) => (plageHeure(a.heure)?.debut ?? 9999) - (plageHeure(b.heure)?.debut ?? 9999));
+  const relances = db.clients.filter((c) => c.date_relance && c.date_relance <= auj && !["termine", "perdu", "livre"].includes(c.statut) && (!c.responsable_id || c.responsable_id === m?.id));
+  const devisFin = devisAttente.filter((d) => d.echeance && d.echeance <= ajouterJours(auj, 3));
+  const mes = m ? db.taches.filter((t) => t.responsable_id === m.id) : [];
+  const ouvertes = mes.filter((t) => t.statut !== "fait");
+  const nAuj = ouvertes.filter((t) => t.echeance === auj).length, nRetard = ouvertes.filter((t) => t.echeance && t.echeance < auj).length;
+  const nValider = m ? db.taches.filter((t) => t.valideur_id === m.id && t.statut === "a_valider").length : 0;
+  const nBloq = ouvertes.filter((t) => t.statut === "bloque").length;
+  const lundi = ajouterJours(auj, -((new Date(auj + "T12:00:00").getDay() + 6) % 7));
+  const faites = mes.filter((t) => t.statut === "fait" && String(t.modifie_le || "").slice(0, 10) >= lundi).length;
+  const prevues = faites + ouvertes.filter((t) => t.echeance && t.echeance < ajouterJours(lundi, 7)).length;
+  const obj = objectifCourant(), pct = obj ? progressionObjectif(obj) : 0;
+  const h = new Date().getHours(), salut = h < 5 || h >= 18 ? "Bonsoir" : "Bonjour";
+  const pl = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
+  const resume = [reunionsAuj.length ? pl(reunionsAuj.length, "réunion") : "aucune réunion", relances.length ? pl(relances.length, "relance") + " client" : "", facturesRetard.length ? pl(facturesRetard.length, "facture") + " en retard" : ""].filter(Boolean).join(", ");
+  const items = [
+    ...relances.map((c) => acItem("jaune", "telephone", "Relancer " + c.nom, c.prochaine_action || c.contact || libelle("statutClient", c.statut), `data-action="journalClient" data-id="${c.id}"`)),
+    ...facturesRetard.map((d) => acItem("rouge", "devis", `Facture ${d.numero} en retard`, `${nomClient(d.client_id)} · ${chf(d.montant_ttc)} · échue le ${dateCourte(d.echeance)}`, `data-action="modifierDf" data-id="${d.id}"`)),
+    ...devisFin.map((d) => acItem("gris", "devis", `Devis ${d.numero} expire`, `${nomClient(d.client_id)} · ${dateCourte(d.echeance)}`, `data-action="modifierDf" data-id="${d.id}"`)),
+  ];
+  const etapes = ["brief", "design", "developpement", "revue_client", "en_ligne"];
+  return `<div class="ac">
+  <section class="ac-p ac-tete s12">
+    <div><div class="ac-date">${esc(new Date().toLocaleDateString("fr-CH", { weekday: "long", day: "numeric", month: "long" }))}</div>
+      <h1>${salut}${prenom ? " " + esc(prenom) : ""}.</h1>
+      <p>Aujourd’hui : ${esc(resume)}.</p>
+      <div class="ac-actions"><button class="ac-btn corail" data-action="debriefDuJour">${icone("eclair")}Débrief du jour</button><a class="ac-btn" href="#/agenda">${icone("agenda")}Agenda</a><a class="ac-btn" href="#/mails">${icone("mail")}Mails</a></div></div>
+    ${obj ? `<a class="ac-obj" href="#/objectifs"><span class="anneau" style="--p:${pct}">${pct}%</span><span><small>Objectif en cours</small><b>${esc(obj.titre)}</b>${obj.fin ? `<small>jusqu’au ${dateFr(obj.fin)}</small>` : ""}</span></a>` : `<button class="ac-btn" data-action="nouvelObjectif">${icone("objectifs")}Fixer un objectif</button>`}
+  </section>
+  <section class="ac-p s8 x-jour"><header><h2>Ta journée</h2><a href="#/agenda">Ouvrir l’agenda</a></header>
+    ${acTemps(reunionsAuj)}
+    ${items.length ? `<div class="ac-items">${items.join("")}</div>` : '<div class="ac-calme">Rien à relancer ni à encaisser aujourd’hui.</div>'}
+  </section>
+  <section class="ac-p s4 x-taches"><header><h2>Mes tâches</h2><a href="#/taches">Tout voir</a></header>
+    ${m ? `<div class="ac-compteurs">
+      <button data-ac-vue="afaire"><b>${nAuj}</b><span>pour aujourd’hui</span></button>
+      <button data-ac-vue="retard" class="${nRetard ? "alerte" : ""}"><b>${nRetard}</b><span>en retard</span></button>
+      <button data-ac-vue="afaire" data-ac-qui="tous"><b>${nValider}</b><span>à valider par toi</span></button>
+      <button data-ac-vue="afaire" class="${nBloq ? "alerte" : ""}"><b>${nBloq}</b><span>bloquée${nBloq > 1 ? "s" : ""}</span></button></div>
+      <div class="ac-semaine-faites">${faites} sur ${prevues} terminée${faites > 1 ? "s" : ""} cette semaine<div class="ac-barre"><i style="width:${prevues ? Math.round((faites / prevues) * 100) : 0}%"></i></div></div>` : '<div class="ac-calme">Ton e-mail n’est relié à aucun membre.</div>'}
+  </section>
+  <section class="ac-p s12 x-sem"><header><h2>Les 7 prochains jours</h2><a href="#/agenda">Agenda complet</a></header>${acSemaine(auj, m)}</section>
+  <section class="ac-p s4 x-argent"><header><h2>Argent ${annee}</h2><a href="#/devis">Devis et factures</a></header>
+    <div class="ac-big">${chfCourt(somme(payees))}</div><div class="petit muted" style="margin-bottom:10px">encaissé sur ${chfCourt(somme(facturees))} facturé</div>
+    <div class="ac-chiffres">
+      <a href="#/devis"><span>À encaisser</span><b>${chf(somme(aEncaisser))}</b></a>
+      <a href="#/devis" class="${facturesRetard.length ? "alerte" : ""}"><span>Dont en retard</span><b>${chf(somme(facturesRetard))}</b></a>
+      <a href="#/devis"><span>Devis en attente (${devisAttente.length})</span><b>${chf(somme(devisAttente))}</b></a></div>
+  </section>
+  <section class="ac-p s4 x-pipe"><header><h2>Pipeline commercial</h2><a href="#/clients">Ouvrir</a></header>${barresPipeline()}</section>
+  <section class="ac-p s4 x-sites"><header><h2>Sites en cours</h2><a href="#/projets">Voir tout</a></header>
+    <div class="ac-sites">${projetsEnCours.length ? projetsEnCours.map((p) => `<a href="#/projets/${p.id}">${avatar(p.responsable_id, "Responsable")}<span class="n"><b>${esc(p.nom)}</b><small>${esc(p.prochaine_etape || libelle("statutProjet", p.statut))}</small></span><span class="ac-etapes" title="${esc(libelle("statutProjet", p.statut))}">${etapes.map((e, i) => `<i class="${i <= etapes.indexOf(p.statut) ? "ok" : ""}"></i>`).join("")}</span></a>`).join("") : '<div class="ac-calme">Aucun site en cours.</div>'}</div>
+  </section>
+</div>`;
+}
+PAGES.accueil.rendre = pageAccueilV2;
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-ac-vue], [data-ac-jour]");
+  if (!b) return;
+  e.preventDefault();
+  txEtat.qui = b.dataset.acQui === "tous" ? "tous" : (moi()?.id || txEtat.qui);
+  txEtat.mode = "liste";
+  if (b.dataset.acJour) { txEtat.jour = b.dataset.acJour; } else { txEtat.vue = b.dataset.acVue; txEtat.jour = null; }
+  location.hash = "#/taches";
+});
 
 demarrer();
 </script>

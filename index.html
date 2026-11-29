@@ -814,6 +814,198 @@ dialog[open] { animation: apparait .25s var(--ease); }
 .jury-apercu { border: 1px solid var(--ligne-forte); border-radius: 24px; overflow: hidden; background: #F4F3F0; }
 @media (max-width: 900px) { .jury-prep { grid-template-columns: 1fr; } }
 .badge-invite { display: inline-block; margin-left: 6px; font-size: .7rem; font-weight: 800; padding: 2px 8px; border-radius: var(--pilule); background: var(--fond); border: 1px solid var(--ligne-forte); color: var(--texte-2); }
+
+/* ==========================================================================
+   Refonte du 29.11.2026 : rail d'espaces, onglets, fond d'écran, page Tâches
+   ========================================================================== */
+:root { --vitre: rgba(255, 255, 255, 0.62); --vitre-forte: rgba(255, 255, 255, 0.78); --vitre-ligne: rgba(29, 29, 31, 0.07); --anneau: #F4F3F0; }
+:root[data-theme="nuit"] { --vitre: rgba(26, 28, 34, 0.58); --vitre-forte: rgba(34, 37, 45, 0.76); --vitre-ligne: rgba(255, 255, 255, 0.07); --anneau: #1C1E24; }
+#fond { position: fixed; inset: 0; z-index: -1; overflow: hidden; background-size: cover; background-position: center; pointer-events: none; }
+#fond svg { width: 100%; height: 100%; display: block; }
+body.avec-fond { background-image: none; }
+body.avec-fond .carte, body.avec-fond .kpi { background: var(--vitre-forte); backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2); }
+body.avec-fond .barre, body.avec-fond .haut { background: var(--vitre); }
+
+/* Rail d'espaces : icônes rondes, nom au survol */
+.app { grid-template-columns: 88px minmax(0, 1fr); }
+.barre { width: 72px; padding: 16px 0 14px; align-items: center; overflow: visible; z-index: 50; }
+.barre > .logo { padding: 0 0 16px; }
+.barre > .logo .logo-word { display: none; }
+.barre .nav { overflow: visible; gap: 6px; justify-items: center; margin: 0; padding: 0; }
+.nav .rail-sep { width: 28px; height: 1px; background: var(--ligne); margin: 4px 0; }
+.nav a.rail { width: 46px; height: 46px; padding: 0; border-radius: 50%; justify-content: center; gap: 0; }
+.nav a.rail svg { width: 20px; height: 20px; }
+.nav a.rail .nom { position: absolute; left: 56px; top: 50%; transform: translateY(-50%); background: var(--graphite); color: var(--sur-graphite); font-size: .78rem; font-weight: 700; padding: 5px 10px; border-radius: 10px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 80; }
+.nav a.rail:hover .nom, .nav a.rail:focus-visible .nom { opacity: 1; }
+.nav a.rail[aria-current="page"] { background: var(--graphite); color: var(--sur-graphite); }
+.nav a.rail[aria-current="page"]::after { display: none; }
+.nav a.rail .point { position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--corail); box-shadow: 0 0 0 2px var(--anneau); }
+.barre-pied { border-top: 0; padding: 0; margin-top: auto; }
+.barre-pied .utilisateur > div { display: none; }
+.barre-pied .utilisateur { padding: 4px; border-radius: 50%; }
+.onglets-espace { display: flex; gap: 22px; flex-wrap: wrap; margin: -6px 0 22px; border-bottom: 1px solid var(--ligne); }
+.onglets-espace a { text-decoration: none; color: var(--texte-3); font-weight: 600; font-size: .92rem; padding: 6px 0 10px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.onglets-espace a:hover { color: var(--texte); }
+.onglets-espace a[aria-current="page"] { color: var(--texte); font-weight: 800; border-bottom-color: var(--corail); }
+@media (max-width: 900px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .barre { width: 240px; align-items: stretch; padding: 18px 12px; }
+  .barre .nav { justify-items: stretch; }
+  .nav a.rail { width: auto; height: auto; border-radius: 14px; justify-content: flex-start; gap: 12px; padding: 10px 12px; }
+  .nav a.rail .nom { position: static; transform: none; opacity: 1; background: none; color: inherit; padding: 0; font-size: .92rem; }
+  .nav a.rail .point { position: static; margin-left: auto; box-shadow: none; }
+  .nav .rail-sep { width: auto; }
+  .barre-pied .utilisateur > div { display: block; }
+  .barre-pied .utilisateur { border-radius: 14px; }
+  .onglets-espace { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; gap: 18px; }
+  .onglets-espace a { white-space: nowrap; }
+}
+
+/* Page Tâches : Planner + liste à cocher */
+.tx { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 16px; align-items: start; }
+.tx-panneau { background: var(--vitre); backdrop-filter: blur(22px) saturate(1.3); -webkit-backdrop-filter: blur(22px) saturate(1.3); border: 1px solid var(--verre-bord); border-radius: 28px; box-shadow: var(--ombre-s); }
+.tx-planner { padding: 18px 14px; display: grid; gap: 14px; position: sticky; top: 92px; }
+.tx-planner h2, .tx-liste h2 { font-size: 1.05rem; margin: 2px 6px 0; }
+.tx-vues { display: grid; gap: 3px; }
+.tx-vues button { display: flex; align-items: center; gap: 11px; border: 0; background: none; padding: 10px 12px; border-radius: 16px; color: var(--texte-2); font-weight: 600; text-align: left; cursor: pointer; }
+.tx-vues button:hover { background: var(--vitre-forte); }
+.tx-vues button[aria-pressed="true"] { background: var(--vitre-forte); color: var(--texte); box-shadow: var(--ombre-s); }
+.tx-vues svg { width: 18px; height: 18px; }
+.tx-vues .n { margin-left: auto; font-size: .82rem; font-weight: 700; color: var(--texte-3); font-variant-numeric: tabular-nums; }
+.tx-vues .n.rouge { color: var(--corail-texte); }
+.tx-qui { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 2px 8px; }
+.tx-qui button { border: 0; background: none; padding: 2px 0; display: inline-flex; align-items: center; gap: 7px; font-weight: 600; font-size: .84rem; color: var(--texte-3); cursor: pointer; }
+.tx-qui button .avatar { opacity: .55; }
+.tx-qui button[aria-pressed="true"] { color: var(--texte); font-weight: 800; }
+.tx-qui button[aria-pressed="true"] .avatar { opacity: 1; box-shadow: 0 0 0 2px var(--anneau), 0 0 0 3.5px currentColor; }
+.tx-horloge { display: flex; align-items: center; gap: 14px; background: var(--vitre-forte); border-radius: 22px; padding: 14px; box-shadow: var(--ombre-s); }
+.tx-horloge svg { width: 78px; height: 78px; flex: none; color: var(--texte); }
+.tx-horloge b { display: block; font-size: 1.45rem; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.tx-horloge span { color: var(--texte-3); font-size: .82rem; }
+.tx-cal-tete { display: flex; align-items: center; justify-content: space-between; margin: 0 6px; }
+.tx-cal-tete b { font-size: .9rem; }
+.tx-cal-tete button { border: 0; background: none; width: 30px; height: 30px; border-radius: 50%; color: var(--texte-2); cursor: pointer; display: inline-grid; place-items: center; }
+.tx-cal-tete button svg { width: 16px; height: 16px; }
+.tx-cal { background: var(--vitre-forte); border-radius: 22px; box-shadow: var(--ombre-s); padding: 10px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+.tx-cal .js { font-size: .68rem; color: var(--texte-3); font-weight: 700; padding: 3px 0 5px; }
+.tx-cal button { border: 0; background: none; aspect-ratio: 1; border-radius: 50%; font-weight: 600; font-size: .8rem; position: relative; font-variant-numeric: tabular-nums; color: var(--texte); cursor: pointer; }
+.tx-cal button.hors { color: var(--texte-3); opacity: .5; }
+.tx-cal button:hover { background: var(--vitre-ligne); }
+.tx-cal button.auj { background: var(--graphite); color: var(--sur-graphite); }
+.tx-cal button.choisi { box-shadow: inset 0 0 0 2px var(--corail); }
+.tx-cal button i { position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; border-radius: 50%; background: var(--corail); }
+.tx-cal button i.ok { background: var(--texte-3); }
+.tx-liste { padding: 18px 20px 22px; min-width: 0; }
+.tx-tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.tx-tete .fil-tx { display: flex; gap: 8px; align-items: baseline; white-space: nowrap; color: var(--texte-2); font-weight: 600; }
+.tx-tete .fil-tx b { color: var(--texte); font-size: 1.05rem; }
+.tx-modes { display: inline-flex; gap: 16px; }
+.tx-modes button { border: 0; background: none; padding: 4px 0; font-weight: 600; color: var(--texte-3); border-bottom: 2px solid transparent; cursor: pointer; }
+.tx-modes button[aria-pressed="true"] { color: var(--texte); font-weight: 800; border-bottom-color: var(--corail); }
+.tx-ajout { display: flex; align-items: center; gap: 12px; border-radius: 16px; padding: 12px 16px; background: var(--vitre-forte); box-shadow: var(--ombre-s); margin-bottom: 6px; }
+.tx-ajout svg { width: 18px; height: 18px; color: var(--texte-2); flex: none; }
+.tx-ajout input { flex: 1; border: 0; background: none; outline: none; min-width: 0; font-weight: 600; }
+.tx-aide { font-size: .76rem; color: var(--texte-3); margin: 0 4px 16px; }
+.tx-aide b { color: var(--texte-2); }
+.tx-groupe { margin-bottom: 8px; }
+.tx-groupe > button { border: 0; background: none; display: flex; align-items: center; gap: 8px; padding: 8px 4px; font-weight: 700; color: var(--texte-2); cursor: pointer; }
+.tx-groupe > button svg { width: 15px; height: 15px; transition: transform .2s; }
+.tx-groupe.ferme > button svg { transform: rotate(-90deg); }
+.tx-groupe.ferme .tx-items { display: none; }
+.tx-groupe .n { font-size: .82rem; color: var(--texte-3); }
+.tx-groupe.tx-retard > button, .tx-groupe.tx-retard .n { color: var(--corail-texte); }
+.tx-items { display: grid; gap: 8px; }
+.tx-tache { display: flex; gap: 12px; align-items: center; padding: 11px 14px; border-radius: 16px; background: var(--vitre-forte); box-shadow: var(--ombre-s); cursor: pointer; border: 1px solid transparent; }
+.tx-tache:hover { border-color: var(--verre-bord); }
+.tx-tache.ouverte { border-color: var(--corail); }
+.tx-coche { width: 22px; height: 22px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--texte-3) 60%, transparent); background: none; flex: none; display: grid; place-items: center; padding: 0; cursor: pointer; color: var(--texte-3); }
+.tx-coche.p1 { border-color: var(--corail); } .tx-coche.p2 { border-color: #D39A2B; } .tx-coche.p3 { border-color: #3E6FD8; }
+.tx-coche svg { width: 12px; height: 12px; opacity: 0; }
+.tx-coche:hover svg { opacity: .5; }
+.tx-tache.fait .tx-coche, .tx-ck.fait .tx-coche { background: var(--texte-3); border-color: var(--texte-3); color: var(--anneau); }
+.tx-tache.fait .tx-coche svg, .tx-ck.fait .tx-coche svg { opacity: 1; }
+.tx-corps { flex: 1; min-width: 0; }
+.tx-titre { font-weight: 650; overflow-wrap: anywhere; }
+.tx-tache.fait .tx-titre { text-decoration: line-through; color: var(--texte-3); }
+.tx-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .79rem; color: var(--texte-3); margin-top: 3px; }
+.tx-meta span { display: inline-flex; align-items: center; gap: 5px; }
+.tx-meta svg { width: 13px; height: 13px; }
+.tx-meta i.pt { width: 7px; height: 7px; border-radius: 50%; display: inline-block; background: var(--texte-3); }
+.tx-ech { font-size: .82rem; font-weight: 600; color: var(--texte-2); white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.tx-ech svg { width: 13px; height: 13px; }
+.tx-ech.retard { color: var(--corail-texte); font-weight: 800; }
+.tx-ech.auj { color: var(--texte); font-weight: 800; }
+.tx-ech.vide { color: var(--texte-3); opacity: .7; }
+.tx-vide { padding: 14px 6px; color: var(--texte-3); }
+.tx-jour { display: flex; align-items: center; gap: 10px; background: var(--corail-doux); color: var(--corail-texte); border-radius: 14px; padding: 8px 12px; margin-bottom: 12px; font-weight: 700; font-size: .86rem; }
+.tx-jour button { margin-left: auto; border: 0; background: none; color: inherit; font-weight: 800; cursor: pointer; }
+/* Tiroir de détail */
+.tx-voile { position: fixed; inset: 0; background: rgba(15, 18, 24, .2); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 85; }
+.tx-voile.on { opacity: 1; pointer-events: auto; }
+.tx-tiroir { position: fixed; top: 12px; right: 12px; bottom: 12px; width: min(460px, calc(100% - 24px)); border-radius: 28px; transform: translateX(calc(100% + 40px)); transition: transform .3s var(--ease); z-index: 86; display: flex; flex-direction: column; background: var(--vitre-forte); backdrop-filter: blur(30px) saturate(1.4); -webkit-backdrop-filter: blur(30px) saturate(1.4); border: 1px solid var(--verre-bord); box-shadow: var(--ombre); }
+:root[data-theme="nuit"] .tx-tiroir { background: rgba(30, 32, 40, .9); }
+.tx-tiroir.on { transform: none; }
+.tx-t-haut { display: flex; align-items: center; gap: 10px; padding: 16px 18px 4px; }
+.tx-t-haut .chemin { flex: 1; min-width: 0; color: var(--texte-3); font-size: .84rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tx-t-haut button { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--vitre-ligne); display: grid; place-items: center; cursor: pointer; color: var(--texte); }
+.tx-t-haut button svg { width: 16px; height: 16px; }
+.tx-t-corps { overflow: auto; padding: 4px 22px 22px; flex: 1; }
+.tx-t-titre { display: flex; gap: 12px; align-items: flex-start; margin: 8px 0 14px; }
+.tx-t-titre textarea { flex: 1; border: 0; background: none; resize: none; overflow: hidden; font-size: 1.3rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; outline: none; padding: 0; }
+.tx-bloc { border-radius: 20px; background: var(--vitre); box-shadow: inset 0 0 0 1px var(--verre-bord); padding: 14px; margin-bottom: 12px; }
+.tx-champs { display: grid; grid-template-columns: 100px 1fr; gap: 10px; align-items: center; }
+.tx-champs > label { color: var(--texte-3); font-size: .8rem; font-weight: 700; }
+.tx-choix { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
+.tx-choix button { border: 0; background: none; padding: 3px 0; display: inline-flex; align-items: center; gap: 7px; font-weight: 600; font-size: .86rem; color: var(--texte-3); cursor: pointer; }
+.tx-choix button .avatar { opacity: .55; }
+.tx-choix button[aria-pressed="true"] { color: var(--texte); font-weight: 800; }
+.tx-choix button.txt[aria-pressed="true"] { box-shadow: inset 0 -2px 0 var(--corail); }
+.tx-choix button[aria-pressed="true"] .avatar { opacity: 1; }
+.tx-choix i.pt { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.tx-souligne { border: 0; background: none; border-bottom: 1px solid var(--ligne-forte); border-radius: 0; padding: 4px 2px; font-weight: 600; max-width: 100%; color: var(--texte); }
+.tx-bloc h4 { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--texte-3); margin: 0 0 10px; font-weight: 800; display: flex; justify-content: space-between; }
+.tx-notes { width: 100%; min-height: 96px; border: 0; background: none; resize: vertical; outline: none; line-height: 1.5; padding: 0; }
+.tx-progres { height: 6px; background: var(--vitre-ligne); border-radius: 9px; overflow: hidden; margin-bottom: 8px; }
+.tx-progres i { display: block; height: 100%; background: var(--t-vert); border-radius: 9px; }
+.tx-ck { display: flex; align-items: center; gap: 10px; padding: 6px 2px; }
+.tx-ck .tx-coche { width: 19px; height: 19px; }
+.tx-ck span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tx-ck.fait span { text-decoration: line-through; color: var(--texte-3); }
+.tx-ck .suppr { border: 0; background: none; color: var(--texte-3); opacity: 0; cursor: pointer; }
+.tx-ck .suppr svg { width: 14px; height: 14px; }
+.tx-ck:hover .suppr, .tx-ck .suppr:focus-visible { opacity: 1; }
+.tx-ck-ajout, .tx-com-ajout { display: flex; gap: 10px; align-items: center; padding: 6px 2px 0; }
+.tx-ck-ajout svg { width: 16px; height: 16px; color: var(--texte-3); }
+.tx-ck-ajout input, .tx-com-ajout input { flex: 1; border: 0; background: none; outline: none; min-width: 0; }
+.tx-com { display: flex; gap: 10px; margin-bottom: 10px; }
+.tx-bulle { background: var(--vitre-ligne); border-radius: 4px 14px 14px 14px; padding: 8px 12px; flex: 1; min-width: 0; }
+.tx-bulle b { font-size: .8rem; } .tx-bulle small { color: var(--texte-3); font-size: .74rem; margin-left: 6px; } .tx-bulle p { margin: 2px 0 0; white-space: pre-wrap; }
+.tx-com-ajout { background: var(--vitre-ligne); border-radius: 999px; padding: 5px 5px 5px 14px; }
+.tx-com-ajout button { border: 0; border-radius: 999px; background: var(--graphite); color: var(--sur-graphite); padding: 7px 14px; font-weight: 700; cursor: pointer; }
+.tx-t-pied { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: .76rem; color: var(--texte-3); padding: 4px 4px 0; }
+.tx-t-pied button { border: 0; background: none; color: var(--texte-3); font-weight: 700; cursor: pointer; padding: 4px 0; }
+.tx-t-pied button.confirmer { color: var(--corail-texte); }
+/* Réglages : choix du fond */
+.fonds { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 12px; }
+.fonds button, .fonds label { border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: .8rem; font-weight: 600; color: var(--texte-2); cursor: pointer; text-align: center; }
+.fonds .vign { width: 64px; height: 64px; border-radius: 50%; overflow: hidden; box-shadow: inset 0 0 0 1px var(--ligne); display: grid; place-items: center; background: var(--fond-2); }
+.fonds .vign svg { width: 100%; height: 100%; }
+.fonds .vign svg.petite { width: 20px; height: 20px; }
+.fonds [aria-pressed="true"] { color: var(--texte); font-weight: 800; }
+.fonds [aria-pressed="true"] .vign { box-shadow: 0 0 0 2px var(--anneau), 0 0 0 4px var(--corail); }
+@media (max-width: 1100px) { .tx { grid-template-columns: 250px minmax(0, 1fr); } .tx-horloge svg { width: 60px; height: 60px; } }
+@media (max-width: 900px) {
+  .tx { grid-template-columns: 1fr; }
+  .tx-planner { position: static; padding: 12px; }
+  .tx-horloge, .tx-cal, .tx-cal-tete, .tx-planner h2, .tx-aide { display: none; }
+  .tx-vues { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .tx-vues button { white-space: nowrap; flex: none; }
+  .tx-liste { padding: 14px; }
+  .tx-tache { flex-wrap: wrap; }
+  .tx-tache .tx-corps { flex-basis: calc(100% - 40px); }
+  .tx-champs { grid-template-columns: 1fr; gap: 6px; }
+  .tx-tiroir { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 86%; transform: translateY(110%); }
+}
 </style>
 </head>
 <body>
@@ -5830,6 +6022,368 @@ document.addEventListener("visibilitychange", async () => {
   if (document.visibilityState !== "visible" || !session || !dejaEntre || dlg.open || Date.now() - dernierChargement < 120000) return;
   try { await chargerTout(); rendre(); } catch { /* hors ligne : on garde l'affichage */ }
 });
+
+/* ==========================================================================
+   Refonte du 29.11.2026 (validée par Patrick sur le prototype « Dashboard nexus verre »)
+   1. Menu en 7 espaces (rail d'icônes rondes) + onglets en haut de chaque page
+   2. Page Tâches façon Todoist : Planner, liste à cocher, tiroir de détail
+   3. Fond d'écran (paysage selon l'heure, au choix dans Réglages)
+   ========================================================================== */
+ICONES.chevron = '<path d="m6 9 6 6 6-6"/>';
+ICONES.boite = '<path d="M4 13h4l2 3h4l2-3h4"/><path d="M5 5h14l1 8v6H4v-6z"/>';
+ICONES.horloge = '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>';
+ICONES.semaine = '<rect x="3" y="5" width="18" height="16" rx="4"/><path d="M3 10h18M8 14h2M14 14h2M8 17h2"/>';
+ICONES.toutes = '<path d="M12 3 3 8l9 5 9-5z"/><path d="m3 13 9 5 9-5"/>';
+ICONES.coche = '<path d="m5 12 5 5 9-10"/>';
+ICONES.croix = '<path d="M6 6l12 12M18 6 6 18"/>';
+ICONES.note = '<path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/>';
+ICONES.bulle = '<path d="M4 5h16v11H9l-5 4z"/>';
+ICONES.checklist = '<rect x="4" y="4" width="16" height="16" rx="5"/><path d="m8.5 12 2.5 2.5 4.5-5"/>';
+ICONES.image = '<rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>';
+ICONES.envoi = '<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>';
+ICONES.finances = '<rect x="3" y="6" width="18" height="13" rx="4"/><path d="M3 10h18M7 15h3"/>';
+
+/* ---------- 1. Espaces ---------- */
+const ESPACES_NAV = [
+  ["aujourdhui", "Aujourd’hui", "accueil", ["accueil"]],
+  ["taches", "Tâches", "taches", ["taches"]],
+  "sep",
+  ["clients", "Clients", "clients", ["clients", "entretiens", "cahiers", "mails"]],
+  ["projets", "Projets", "projets", ["projets", "documents"]],
+  ["finances", "Finances", "finances", ["devis", "depenses", "offres"]],
+  ["equipe", "Équipe et BTA", "equipe", ["agenda", "reunions", "objectifs", "situations", "wiki", "ressources", "equipe"]],
+  "sep",
+  ["coffre", "Coffre", "cadenas", ["confidentiel", "jury"]],
+];
+const ONGLET_COURT = { accueil: "Ma journée", clients: "Pipeline", entretiens: "Entretiens", cahiers: "Cahiers des charges", mails: "Mails", projets: "Projets", documents: "Documents", devis: "Devis et factures", depenses: "Dépenses", offres: "Offres", agenda: "Agenda", reunions: "Réunions", objectifs: "Objectifs", situations: "Situations", wiki: "Wiki", ressources: "Ressources", equipe: "Membres", confidentiel: "Confidentiel", jury: "Vue jury" };
+for (const e of ESPACES_NAV) if (e !== "sep") for (const k of e[3]) if (PAGES[k]) { PAGES[k].groupe = e[1]; PAGES[k].espace = e[0]; }
+PAGES.reglages.groupe = "Réglages";
+function espaceDe(page) { return ESPACES_NAV.find((e) => e !== "sep" && e[3].includes(page)); }
+function pagesVisibles(e) { return e[3].filter((k) => PAGES[k] && (!PAGES[k].reserve || estAssocie())); }
+const derniereDeLEspace = {};
+rendreNav = function (page) {
+  const mesTaches = moi() ? db.taches.filter((t) => t.statut !== "fait" && t.responsable_id === moi().id && t.echeance && t.echeance <= aujourdhui()).length : 0;
+  const relances = db.clients.filter((c) => c.date_relance && c.date_relance <= aujourdhui() && !["termine", "perdu", "livre"].includes(c.statut) && (!c.responsable_id || c.responsable_id === moi()?.id)).length;
+  const nonLus = (db.mails_recus || []).filter((x) => !x.lu).length;
+  const alerte = { taches: mesTaches ? `${mesTaches} tâche(s) du jour ou en retard` : "", clients: relances || nonLus ? [relances && `${relances} relance(s)`, nonLus && `${nonLus} mail(s) non lu(s)`].filter(Boolean).join(", ") : "" };
+  const esp = espaceDe(page);
+  if (esp) derniereDeLEspace[esp[0]] = page;
+  $("#nav").innerHTML = ESPACES_NAV.map((e) => {
+    if (e === "sep") return '<span class="rail-sep" aria-hidden="true"></span>';
+    const vis = pagesVisibles(e);
+    if (!vis.length) return "";
+    const cible = derniereDeLEspace[e[0]] && vis.includes(derniereDeLEspace[e[0]]) ? derniereDeLEspace[e[0]] : vis[0];
+    const a = alerte[e[0]];
+    return `<a class="rail" href="#/${cible}" aria-label="${esc(e[1])}"${esp && esp[0] === e[0] ? ' aria-current="page"' : ""}>${icone(e[2])}<span class="nom">${esc(e[1])}</span>${a ? `<span class="point" title="${esc(a)}"></span>` : ""}</a>`;
+  }).join("");
+  rendreNavMobile(page, { taches: [mesTaches], clients: [relances + nonLus] });
+};
+ONGLETS_MOBILE.length = 0;
+ONGLETS_MOBILE.push(["accueil", "Aujourd’hui"], ["taches", "Tâches"], ["entretiens", "Entretien"], ["clients", "Clients"], ["agenda", "Agenda"]);
+const apresRenduAvant = apresRendu;
+apresRendu = function (page) {
+  const esp = espaceDe(page);
+  if (esp) {
+    const vis = pagesVisibles(esp);
+    if (vis.length > 1) {
+      const main = $("#contenu");
+      $(".entete .tag", main)?.remove();
+      main.insertAdjacentHTML("afterbegin", `<nav class="onglets-espace" aria-label="${esc(esp[1])}">${vis.map((k) => `<a href="#/${k}"${k === page ? ' aria-current="page"' : ""}>${esc(ONGLET_COURT[k] || PAGES[k].titre)}</a>`).join("")}</nav>`);
+    }
+  }
+  apresRenduAvant(page);
+  if (txOuverte) txTiroir();
+};
+
+/* ---------- 3. Fond d'écran ---------- */
+const SCENES = {
+  matin: { nom: "Alpes", ciel: ["#BFD8EC", "#E9EEF2", "#F7E8DB"], soleil: ["#FFF7EC", .9, .72, .30], cretes: [["#B9C6D3", .62, .16, 3], ["#9AAABB", .70, .17, 7], ["#7E8FA2", .80, .13, 11], ["#5F7186", .90, .10, 19]], neige: "#F6F8FB" },
+  lac: { nom: "Léman", ciel: ["#A9C7E3", "#E4EDF4", "#FBEFE2"], soleil: ["#FFF9EF", .9, .6, .32], cretes: [["#AEBDCC", .50, .16, 2], ["#90A2B6", .57, .15, 15]], neige: "#F7F9FB", lac: true },
+  soir: { nom: "Coucher", ciel: ["#4C4F86", "#C9789A", "#F6B486"], soleil: ["#FFE2B8", .95, .35, .55], cretes: [["#8C6E93", .60, .15, 4], ["#6F5680", .70, .16, 8], ["#4F3F66", .80, .12, 12], ["#33294A", .90, .10, 21]], neige: "#F3D6D9" },
+  nuit: { nom: "Nuit", ciel: ["#0B1022", "#18204A", "#2C3463"], soleil: ["#F2F4FF", .85, .78, .22], cretes: [["#2A3157", .62, .16, 5], ["#20264A", .71, .16, 9], ["#171C3A", .81, .12, 13], ["#0F132A", .91, .10, 23]], neige: "#9AA6D6", etoiles: true },
+  brume: { nom: "Brume", ciel: ["#DDE3DF", "#EEF1EC", "#F5F2EA"], soleil: ["#FFFFFF", .7, .25, .35], cretes: [["#C9D2CB", .58, .15, 6], ["#AEBCB2", .68, .16, 10], ["#8FA295", .79, .13, 14], ["#6E8475", .90, .10, 25]], neige: "#F4F6F3" },
+};
+function aleatoire(s) { return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+function crete(W, H, base, amp, graine) {
+  const r = aleatoire(graine * 997 + 13), fs = [.004, .009, .021, .047], ph = fs.map(() => r() * 6.283), w = [1, .55, .28, .12], pts = [];
+  for (let x = 0; x <= W + 8; x += 8) { let h = 0; fs.forEach((f, i) => { h += w[i] * Math.pow(1 - Math.abs(Math.sin(x * f + ph[i])), 1.6); }); h /= 1.95; pts.push(`${x},${(H * base - H * amp * h * 2.2 + (r() - .5) * 2).toFixed(1)}`); }
+  return `M0,${H} L${pts.join(" L")} L${W + 8},${H}Z`;
+}
+function paysage(k, W = 1600, H = 1000) {
+  const s = SCENES[k]; if (!s) return "";
+  const id = "pf" + k + W;
+  let o = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.ciel[0]}"/><stop offset=".55" stop-color="${s.ciel[1]}"/><stop offset="1" stop-color="${s.ciel[2]}"/></linearGradient><radialGradient id="${id}h"><stop offset="0" stop-color="${s.soleil[0]}" stop-opacity="${s.soleil[1]}"/><stop offset="1" stop-color="${s.soleil[0]}" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#${id})"/>`;
+  if (s.etoiles) { const r = aleatoire(42); for (let i = 0; i < 140; i++) o += `<circle cx="${(r() * W).toFixed(0)}" cy="${(r() * H * .55).toFixed(0)}" r="${(r() * 1.4 + .3).toFixed(1)}" fill="#fff" opacity="${(r() * .7 + .2).toFixed(2)}"/>`; }
+  const sx = W * s.soleil[2], sy = H * s.soleil[3];
+  o += `<circle cx="${sx}" cy="${sy}" r="${H * .28}" fill="url(#${id}h)"/><circle cx="${sx}" cy="${sy}" r="${H * .045}" fill="${s.soleil[0]}"/>`;
+  s.cretes.forEach(([c, b, a, g], i) => { const d = crete(W, H, b, a, g); o += `<path d="${d}" fill="${c}"/>`; if (i < 2) o += `<clipPath id="${id}c${i}"><rect width="${W}" height="${(H * (b - a * 1.3)).toFixed(0)}"/></clipPath><path d="${d}" fill="${s.neige}" opacity=".85" clip-path="url(#${id}c${i})"/>`; });
+  if (s.lac) { const y = H * .6; o += `<rect y="${y}" width="${W}" height="${H - y}" fill="#8FB3D1"/>`; for (let i = 0; i < 14; i++) o += `<rect x="${(i * 137) % W}" y="${y + 12 + i * 22}" width="${120 + (i * 53) % 200}" height="2" rx="1" fill="#fff" opacity=".35"/>`; o += `<path d="M0,${H} L0,${H * .9} Q${W * .3},${H * .86} ${W * .55},${H * .92} T${W},${H * .88} L${W},${H}Z" fill="#6E8F7A"/>`; }
+  return o + "</svg>";
+}
+const sceneDuMoment = (h = new Date().getHours()) => (h >= 5 && h < 10 ? "matin" : h >= 10 && h < 17 ? "lac" : h >= 17 && h < 20 ? "soir" : "nuit");
+const fondChoisi = () => lireStockage("nx-fond") || "auto";
+let sceneAffichee = null;
+function poserFond() {
+  let f = $("#fond");
+  if (!f) { document.body.insertAdjacentHTML("afterbegin", '<div id="fond" aria-hidden="true"></div>'); f = $("#fond"); }
+  const choix = fondChoisi();
+  const sc = choix === "auto" ? sceneDuMoment() : choix;
+  if (choix === "auto" && lireStockage("nx-nuit-auto") !== "non" && !lireStockage("nexus-theme")) appliquerTheme(sc === "nuit" ? "nuit" : (matchMedia("(prefers-color-scheme: dark)").matches ? "nuit" : "jour"));
+  document.body.classList.toggle("avec-fond", sc !== "aucun");
+  if (sc === sceneAffichee) return;
+  sceneAffichee = sc;
+  if (sc === "photo") { const p = lireStockage("nx-fond-photo"); f.innerHTML = ""; f.style.backgroundImage = p ? `url(${p})` : ""; if (!p) document.body.classList.remove("avec-fond"); return; }
+  f.style.backgroundImage = "";
+  f.innerHTML = sc === "aucun" ? "" : paysage(sc);
+}
+poserFond();
+setInterval(poserFond, 60000);
+function sectionFond() {
+  const c = fondChoisi();
+  const vign = (k) => k === "auto" ? `<span style="width:100%;height:100%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr">${["matin", "lac", "soir", "nuit"].map((x) => `<span style="overflow:hidden">${paysage(x, 300, 300)}</span>`).join("")}</span>` : k === "aucun" ? "" : paysage(k, 300, 300);
+  const opts = [["auto", "Selon l’heure"], ...Object.entries(SCENES).map(([k, s]) => [k, s.nom]), ["aucun", "Aucun"]];
+  return `<section class="carte"><header><h2>Fond d’écran</h2></header>
+    <p class="petit muted" style="margin:0 0 14px">Selon l’heure : Alpes au matin, Léman en journée, coucher de soleil dès 17 h, nuit dès 20 h. Le choix est gardé sur cet appareil.</p>
+    <div class="fonds">${opts.map(([k, l]) => `<button type="button" data-fond="${k}" aria-pressed="${c === k}"><span class="vign">${vign(k)}</span>${esc(l)}</button>`).join("")}
+      <label aria-pressed="${c === "photo"}"><input type="file" id="fond-photo" accept="image/*" hidden><span class="vign">${c === "photo" && lireStockage("nx-fond-photo") ? `<img src="${lireStockage("nx-fond-photo")}" alt="" style="width:100%;height:100%;object-fit:cover">` : `<svg class="petite" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES.envoi}</svg>`}</span>Ma photo</label></div>
+    <label class="petit" style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="nuit-auto" ${lireStockage("nx-nuit-auto") !== "non" ? "checked" : ""}> Passer en mode nuit avec le fond de nuit (si tu n’as pas choisi un mode toi-même)</label>
+  </section>`;
+}
+const pageReglagesAvant = pageReglages;
+PAGES.reglages.rendre = function () {
+  const html = pageReglagesAvant();
+  const c = html.lastIndexOf('<section class="carte"><header><h2>Coordonnées'), i = c < 0 ? -1 : html.lastIndexOf("</div>", c);
+  return i < 0 ? html + sectionFond() : html.slice(0, i) + sectionFond() + html.slice(i);
+};
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-fond]");
+  if (!b) return;
+  ecrireStockage("nx-fond", b.dataset.fond); sceneAffichee = null; poserFond(); toast("Fond d’écran changé."); rendre();
+});
+document.addEventListener("change", (e) => {
+  if (e.target.id === "nuit-auto") { ecrireStockage("nx-nuit-auto", e.target.checked ? "oui" : "non"); poserFond(); return; }
+  if (e.target.id !== "fond-photo" || !e.target.files[0]) return;
+  const img = new Image(), url = URL.createObjectURL(e.target.files[0]);
+  img.onload = () => {
+    const k = Math.min(1, 1920 / Math.max(img.width, img.height)), cv = document.createElement("canvas");
+    cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+    try { localStorage.setItem("nx-fond-photo", cv.toDataURL("image/jpeg", .82)); ecrireStockage("nx-fond", "photo"); sceneAffichee = null; poserFond(); toast("Photo mise en fond d’écran."); rendre(); }
+    catch { toast("Photo trop lourde pour être gardée sur cet appareil. Essaie une image plus petite.", "erreur"); }
+  };
+  img.src = url;
+});
+
+/* ---------- 2. Tâches ---------- */
+const txEtat = { qui: null, vue: "afaire", mode: "liste", jour: null, mois: null, fermes: { termines: true } };
+let txOuverte = null, txSuppr = false;
+const txColonnes = () => db.taches.length ? ("checklist" in db.taches[0]) : true;
+const txQui = () => txEtat.qui || moi()?.id || "tous";
+const txParQui = () => db.taches.filter((t) => txQui() === "tous" || t.responsable_id === txQui());
+const txFinSemaine = () => ajouterJours(aujourdhui(), 8);
+function txDate(d) {
+  if (!d) return "Sans échéance";
+  const n = Math.round((new Date(d + "T12:00:00") - new Date(aujourdhui() + "T12:00:00")) / 864e5);
+  if (n === 0) return "Aujourd’hui"; if (n === 1) return "Demain"; if (n === -1) return "Hier";
+  return new Date(d + "T12:00:00").toLocaleDateString("fr-CH", { weekday: n > 1 && n < 7 ? "short" : undefined, day: "numeric", month: "short" });
+}
+const TX_TEINTES = { corail: "#FF5F57", bleu: "#3E6FD8", vert: "#2F8F5B", violet: "#7A5FC8", jaune: "#D39A2B" };
+function txCouleurProjet(id) { const i = db.projets.findIndex((p) => p.id === id); return Object.values(TX_TEINTES)[(i < 0 ? 0 : i) % 5]; }
+function txHorloge() {
+  const d = new Date(), h = d.getHours() % 12, m = d.getMinutes(), ah = (h + m / 60) * 30 * Math.PI / 180, am = m * 6 * Math.PI / 180;
+  const t = [...Array(12)].map((_, i) => { const a = i * 30 * Math.PI / 180; return `<line x1="${50 + 38 * Math.sin(a)}" y1="${50 - 38 * Math.cos(a)}" x2="${50 + 42 * Math.sin(a)}" y2="${50 - 42 * Math.cos(a)}" stroke="currentColor" stroke-width="${i % 3 ? 1 : 2}" opacity=".5"/>`; }).join("");
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${t}<line x1="50" y1="50" x2="${50 + 22 * Math.sin(ah)}" y2="${50 - 22 * Math.cos(ah)}" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><line x1="50" y1="50" x2="${50 + 33 * Math.sin(am)}" y2="${50 - 33 * Math.cos(am)}" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="50" cy="50" r="3" fill="#FF5F57"/></svg>`;
+}
+function txCalendrier() {
+  const base = new Date((txEtat.mois || aujourdhui().slice(0, 7)) + "-01T12:00:00"), y = base.getFullYear(), mo = base.getMonth();
+  const dep = (base.getDay() + 6) % 7, cases = [];
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(y, mo, 1 - dep + i, 12), iso = isoLocal(d), ts = txParQui().filter((t) => t.echeance === iso), ouv = ts.some((t) => t.statut !== "fait");
+    cases.push(`<button type="button" class="${d.getMonth() !== mo ? "hors" : ""}${iso === aujourdhui() ? " auj" : ""}${txEtat.jour === iso ? " choisi" : ""}" data-tx-jour="${iso}" aria-label="${d.getDate()}${ts.length ? ", " + ts.length + " échéance(s)" : ""}">${d.getDate()}${ts.length ? `<i class="${ouv ? "" : "ok"}"></i>` : ""}</button>`);
+  }
+  if (cases.slice(35).every((c) => c.includes('class="hors'))) cases.length = 35;
+  const titre = base.toLocaleDateString("fr-CH", { month: "long", year: "numeric" });
+  return `<div class="tx-cal-tete"><b>${esc(titre.charAt(0).toUpperCase() + titre.slice(1))}</b><span><button type="button" data-tx-mois="-1" aria-label="Mois précédent">${icone("gauche")}</button><button type="button" data-tx-mois="1" aria-label="Mois suivant">${icone("droite")}</button></span></div>
+    <div class="tx-cal">${["L", "M", "M", "J", "V", "S", "D"].map((x) => `<span class="js">${x}</span>`).join("")}${cases.join("")}</div>`;
+}
+function txLigne(t) {
+  const ck = Array.isArray(t.checklist) ? t.checklist : [], ckf = ck.filter((c) => c.fait).length, nbCom = (db.commentaires || []).filter((c) => c.tache_id === t.id).length;
+  const ech = !t.echeance ? `<span class="tx-ech vide">${icone("agenda")}Sans échéance</span>` : `<span class="tx-ech ${t.statut !== "fait" && t.echeance < aujourdhui() ? "retard" : t.echeance === aujourdhui() ? "auj" : ""}">${icone("agenda")}${txDate(t.echeance)}</span>`;
+  const meta = [
+    t.projet_id ? `<span><i class="pt" style="background:${txCouleurProjet(t.projet_id)}"></i>${esc(nomProjet(t.projet_id))}</span>` : "",
+    ck.length ? `<span>${icone("checklist")}${ckf}/${ck.length}</span>` : "",
+    t.description ? `<span>${icone("note")}Notes</span>` : "",
+    nbCom ? `<span>${icone("bulle")}${nbCom}</span>` : "",
+    t.statut === "en_cours" ? '<span style="color:var(--t-bleu);font-weight:700">En cours</span>' : "",
+    t.statut === "a_valider" ? `<span style="color:var(--t-jaune);font-weight:700">À valider${t.valideur_id ? " par " + esc(prenomDe(t.valideur_id)) : ""}</span>` : "",
+    t.statut === "bloque" ? '<span style="color:var(--t-rouge);font-weight:700">Bloqué</span>' : "",
+    t.cree_par && t.cree_par !== t.responsable_id ? `<span>de ${esc(prenomDe(t.cree_par))}</span>` : "",
+  ].join("");
+  return `<div class="tx-tache${t.statut === "fait" ? " fait" : ""}${txOuverte === t.id ? " ouverte" : ""}" data-tx-ouvrir="${t.id}" role="button" tabindex="0">
+    <button type="button" class="tx-coche p${t.priorite || 0}" data-tx-cocher="${t.id}" aria-label="${t.statut === "fait" ? "Rouvrir" : "Cocher"} : ${esc(t.titre)}">${icone("coche")}</button>
+    <div class="tx-corps"><div class="tx-titre">${esc(t.titre)}</div>${meta ? `<div class="tx-meta">${meta}</div>` : ""}</div>
+    ${ech}${avatar(t.responsable_id, "Assignée à")}</div>`;
+}
+function txGroupe(k, titre, ts, cls = "") {
+  if (!ts.length) return "";
+  const f = txEtat.fermes[k];
+  return `<section class="tx-groupe ${cls}${f ? " ferme" : ""}"><button type="button" data-tx-groupe="${k}" aria-expanded="${!f}">${icone("chevron")}${esc(titre)}<span class="n">${ts.length}</span></button><div class="tx-items">${ts.map(txLigne).join("")}</div></section>`;
+}
+function txCorps() {
+  const auj = aujourdhui(), fin = txFinSemaine(), tous = txParQui(), o = tous.filter((t) => t.statut !== "fait");
+  const tri = (a) => a.sort((x, y) => (x.echeance || "z").localeCompare(y.echeance || "z") || (x.priorite || 9) - (y.priorite || 9));
+  if (txEtat.jour) {
+    const ts = tri(tous.filter((t) => t.echeance === txEtat.jour));
+    return `<div class="tx-jour">${icone("agenda")}Échéances du ${esc(new Date(txEtat.jour + "T12:00:00").toLocaleDateString("fr-CH", { weekday: "long", day: "numeric", month: "long" }))}<button type="button" data-tx-jour-off>Tout voir</button></div><div class="tx-items">${ts.map(txLigne).join("") || '<div class="tx-vide">Aucune échéance ce jour-là.</div>'}</div>`;
+  }
+  if (txEtat.mode === "tableau") { filtres.taches.vue = "statut"; filtres.taches.personne = txQui() === "tous" ? "" : txQui(); return `<div id="liste-taches">${listeTaches()}</div>`; }
+  let src = o;
+  if (txEtat.vue === "retard") src = o.filter((t) => t.echeance && t.echeance < auj);
+  if (txEtat.vue === "semaine") src = o.filter((t) => t.echeance && t.echeance >= auj && t.echeance < fin);
+  if (txEtat.vue === "sans") src = o.filter((t) => !t.echeance);
+  const html = txGroupe("retard", "En retard", tri(src.filter((t) => t.echeance && t.echeance < auj)), "tx-retard")
+    + txGroupe("auj", "Aujourd’hui", tri(src.filter((t) => t.echeance === auj)))
+    + txGroupe("sem", "7 prochains jours", tri(src.filter((t) => t.echeance && t.echeance > auj && t.echeance < fin)))
+    + txGroupe("tard", "Plus tard", tri(src.filter((t) => t.echeance && t.echeance >= fin)))
+    + txGroupe("sans", "Sans échéance", src.filter((t) => !t.echeance))
+    + (txEtat.vue === "afaire" ? txGroupe("termines", "Terminées", tous.filter((t) => t.statut === "fait").sort((a, b) => String(b.modifie_le || "").localeCompare(String(a.modifie_le || ""))).slice(0, 50)) : "");
+  return html || '<div class="tx-vide">Rien à faire ici. Ajoute une tâche au-dessus.</div>';
+}
+function pageTachesV2() {
+  filtres.taches.vue = txEtat.mode === "tableau" ? "statut" : "liste";
+  const auj = aujourdhui(), o = txParQui().filter((t) => t.statut !== "fait"), q = txQui();
+  const vues = [["afaire", "À faire", "boite", o.length, ""], ["retard", "En retard", "horloge", o.filter((t) => t.echeance && t.echeance < auj).length, "rouge"], ["semaine", "7 prochains jours", "semaine", o.filter((t) => t.echeance && t.echeance >= auj && t.echeance < txFinSemaine()).length, ""], ["sans", "Sans échéance", "toutes", o.filter((t) => !t.echeance).length, ""]];
+  const maintenant = new Date();
+  const nom = q === "tous" ? "Toute l’équipe" : q === moi()?.id ? "Mes tâches" : prenomDe(q);
+  return `<div class="entete"><div><h1>Tâches</h1></div><div class="boutons"><button class="btn" data-action="nouvelleTache">${icone("plus")}Tâche détaillée</button></div></div>
+  <div class="tx">
+    <aside class="tx-panneau tx-planner" aria-label="Planner"><h2>Planner</h2>
+      <div class="tx-vues">${vues.map(([k, l, i, n, c]) => `<button type="button" data-tx-vue="${k}" aria-pressed="${txEtat.vue === k && !txEtat.jour && txEtat.mode === "liste"}">${icone(i)}${l}<span class="n ${n && c ? c : ""}">${n}</span></button>`).join("")}</div>
+      <div class="tx-qui" role="group" aria-label="Personne">${membresActifs().map((m) => `<button type="button" data-tx-qui="${m.id}" aria-pressed="${q === m.id}">${avatar(m.id, "")}${m.id === moi()?.id ? "Moi" : esc(prenomDe(m.id))}</button>`).join("")}<button type="button" data-tx-qui="tous" aria-pressed="${q === "tous"}">Équipe</button></div>
+      <div class="tx-horloge">${txHorloge()}<div><b>${maintenant.toLocaleTimeString("fr-CH", { hour: "2-digit", minute: "2-digit" })}</b><span>${esc(maintenant.toLocaleDateString("fr-CH", { weekday: "long", day: "numeric", month: "long" }))}</span></div></div>
+      ${txCalendrier()}
+    </aside>
+    <section class="tx-panneau tx-liste" aria-label="Liste des tâches">
+      <div class="tx-tete"><div class="fil-tx">Tâches <b>${esc(nom)}</b></div><div class="tx-modes" role="group" aria-label="Affichage"><button type="button" data-tx-mode="liste" aria-pressed="${txEtat.mode === "liste"}">Liste</button><button type="button" data-tx-mode="tableau" aria-pressed="${txEtat.mode === "tableau"}">Tableau</button></div></div>
+      <form class="tx-ajout" id="tx-ajout">${icone("plus")}<input id="tx-ajout-texte" placeholder="Ajouter une tâche, Entrée pour enregistrer" aria-label="Nouvelle tâche" autocomplete="off"></form>
+      <p class="tx-aide">Échéance : <b>aujourd’hui</b>, <b>demain</b>, <b>vendredi</b>, <b>12.12</b> · personne : <b>@Mehdi</b>, <b>@Arno</b> · projet : <b>#Le Box</b> · priorité : <b>!1</b> à <b>!3</b></p>
+      ${txCorps()}
+    </section>
+  </div>`;
+}
+PAGES.taches.rendre = pageTachesV2;
+ACTIONS.modifierTache = (ds) => txOuvrir(ds.id);
+function txOuvrir(id) { txOuverte = id; txSuppr = false; txTiroir(); if (lireRoute().page === "taches") $$(".tx-tache").forEach((x) => x.classList.toggle("ouverte", x.dataset.txOuvrir === id)); }
+function txFermer() { txOuverte = null; txTiroir(); $$(".tx-tache.ouverte").forEach((x) => x.classList.remove("ouverte")); }
+function txTiroir() {
+  let el = $("#tx-tiroir");
+  if (!el) { document.body.insertAdjacentHTML("beforeend", '<div class="tx-voile" id="tx-voile"></div><aside class="tx-tiroir" id="tx-tiroir" aria-label="Détail de la tâche" aria-hidden="true"></aside>'); el = $("#tx-tiroir"); }
+  const t = parId("taches", txOuverte);
+  if (!t) { el.classList.remove("on"); $("#tx-voile").classList.remove("on"); el.setAttribute("aria-hidden", "true"); return; }
+  const ck = Array.isArray(t.checklist) ? t.checklist : [], ckf = ck.filter((c) => c.fait).length, cols = txColonnes();
+  const lundi = (() => { const d = new Date(aujourdhui() + "T12:00:00"); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); return isoLocal(d); })();
+  const coms = (db.commentaires || []).filter((c) => c.tache_id === t.id);
+  const focus = document.activeElement && el.contains(document.activeElement) ? document.activeElement.id : null;
+  el.innerHTML = `<div class="tx-t-haut"><span class="chemin">${t.projet_id ? esc(nomProjet(t.projet_id)) : "Sans projet"}${t.sprint ? " · " + esc(t.sprint) : ""}</span><button type="button" data-tx-fermer aria-label="Fermer">${icone("croix")}</button></div>
+  <div class="tx-t-corps">
+    <div class="tx-t-titre"><button type="button" class="tx-coche p${t.priorite || 0}" data-tx-cocher="${t.id}" aria-label="Cocher la tâche" style="margin-top:4px">${icone("coche")}</button><textarea id="tx-titre" rows="1" aria-label="Titre">${esc(t.titre)}</textarea></div>
+    <div class="tx-bloc"><div class="tx-champs">
+      <label>Échéance</label><div class="tx-choix">${[[aujourdhui(), "Aujourd’hui"], [ajouterJours(aujourdhui(), 1), "Demain"], [lundi, "Lundi"], ["", "Aucune"]].map(([d, l]) => `<button type="button" class="txt" data-tx-date="${d}" aria-pressed="${(t.echeance || "") === d}">${l}</button>`).join("")}<input class="tx-souligne" type="date" id="tx-date" value="${t.echeance || ""}" aria-label="Choisir une date"></div>
+      <label>Assignée à</label><div class="tx-choix">${membresActifs().map((m) => `<button type="button" data-tx-assigne="${m.id}" aria-pressed="${t.responsable_id === m.id}">${avatar(m.id, "")}${esc(prenomDe(m.id))}</button>`).join("")}</div>
+      <label for="tx-projet">Projet</label><div><select class="tx-souligne" id="tx-projet"><option value="">Sans projet</option>${db.projets.map((p) => `<option value="${p.id}"${t.projet_id === p.id ? " selected" : ""}>${esc(p.nom)}</option>`).join("")}</select></div>
+      ${cols ? `<label>Priorité</label><div class="tx-choix">${[[1, "Haute", "#FF5F57"], [2, "Moyenne", "#D39A2B"], [3, "Basse", "#3E6FD8"], [0, "Aucune", "var(--texte-3)"]].map(([p, l, c]) => `<button type="button" class="txt" data-tx-prio="${p}" aria-pressed="${(t.priorite || 0) === p}"><i class="pt" style="background:${c}"></i>${l}</button>`).join("")}</div>` : ""}
+      <label for="tx-statut">Statut</label><div><select class="tx-souligne" id="tx-statut">${Object.keys(ETIQ.statutTache).map((k) => `<option value="${k}"${t.statut === k ? " selected" : ""}>${esc(libelle("statutTache", k))}</option>`).join("")}</select></div>
+      <label for="tx-valideur">À valider par</label><div><select class="tx-souligne" id="tx-valideur"><option value="">Personne</option>${membresActifs().map((m) => `<option value="${m.id}"${t.valideur_id === m.id ? " selected" : ""}>${esc(m.nom)}</option>`).join("")}</select></div>
+    </div></div>
+    <div class="tx-bloc"><h4>Notes</h4><textarea class="tx-notes" id="tx-notes" placeholder="Ce qu’il y a à faire, le contexte, les liens utiles…">${esc(t.description || "")}</textarea></div>
+    ${cols ? `<div class="tx-bloc"><h4>Checklist<span style="letter-spacing:0">${ck.length ? `${ckf}/${ck.length}` : ""}</span></h4>${ck.length ? `<div class="tx-progres"><i style="width:${Math.round(ckf / ck.length * 100)}%"></i></div>` : ""}
+      ${ck.map((c, i) => `<div class="tx-ck${c.fait ? " fait" : ""}"><button type="button" class="tx-coche" data-tx-ck="${i}" aria-label="Cocher ${esc(c.texte)}">${icone("coche")}</button><span>${esc(c.texte)}</span><button type="button" class="suppr" data-tx-ck-suppr="${i}" aria-label="Retirer cette étape">${icone("croix")}</button></div>`).join("")}
+      <form class="tx-ck-ajout" id="tx-ck-ajout">${icone("plus")}<input id="tx-ck-texte" placeholder="Ajouter une étape" aria-label="Nouvelle étape" autocomplete="off"></form></div>` : `<div class="tx-bloc"><p class="petit muted" style="margin:0">La checklist et la priorité arrivent dès que la migration 022 est lancée dans Supabase.</p></div>`}
+    ${absente("commentaires") ? "" : `<div class="tx-bloc"><h4>Activité</h4>${coms.map((c) => `<div class="tx-com">${avatar(c.membre_id, "")}<div class="tx-bulle"><b>${esc(parId("membres", c.membre_id)?.nom || "Ancien membre")}</b><small>${esc(new Date(c.cree_le).toLocaleString("fr-CH", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }))}</small><p>${esc(c.texte)}</p></div></div>`).join("")}
+      <form class="tx-com-ajout" id="tx-com-ajout"><input id="tx-com-texte" placeholder="Écrire un commentaire" aria-label="Commentaire" autocomplete="off"><button>Envoyer</button></form></div>`}
+    <div class="tx-t-pied"><span>${t.cree_par ? "Créée par " + esc(prenomDe(t.cree_par)) : ""}${t.cree_le ? " le " + esc(dateFr(String(t.cree_le).slice(0, 10))) : ""}</span><button type="button" data-tx-supprimer class="${txSuppr ? "confirmer" : ""}">${txSuppr ? "Confirmer la suppression" : "Supprimer"}</button></div>
+  </div>`;
+  el.classList.add("on"); $("#tx-voile").classList.add("on"); el.setAttribute("aria-hidden", "false");
+  const ta = $("#tx-titre"); ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px";
+  if (focus && $("#" + focus)) $("#" + focus).focus();
+}
+async function txMaj(id, valeurs, message) {
+  try { await enregistrer("taches", valeurs, id); if (message) toast(message); rendre(); txTiroir(); }
+  catch (err) { toast(msgErreur(err), "erreur"); }
+}
+function txAnalyser(texte) {
+  const v = { titre: texte, responsable_id: txQui() === "tous" ? moi()?.id : txQui(), echeance: null, projet_id: null, priorite: 0 };
+  const sansAccent = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  let s = texte;
+  s = s.replace(/@(\S+)/, (m, n) => { const x = membresActifs().find((mm) => sansAccent(mm.nom).startsWith(sansAccent(n))); if (x) { v.responsable_id = x.id; return ""; } return m; });
+  s = s.replace(/!([1-3])\b/, (m, n) => { v.priorite = Number(n); return ""; });
+  s = s.replace(/#([^\s@!]+(?:\s[^\s@!#]+)?)/, (m, n) => { const x = db.projets.find((p) => sansAccent(p.nom).replace(/\s/g, "").startsWith(sansAccent(n).replace(/\s/g, ""))) || db.projets.find((p) => sansAccent(p.nom).includes(sansAccent(n.split(" ")[0]))); if (x) { v.projet_id = x.id; return ""; } return m; });
+  s = s.replace(/\bdemain\b/i, () => { v.echeance = ajouterJours(aujourdhui(), 1); return ""; });
+  s = s.replace(/\baujourd[’']hui\b/i, () => { v.echeance = aujourdhui(); return ""; });
+  const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+  s = s.replace(/\b(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b/i, (m, n) => { const d = new Date(aujourdhui() + "T12:00:00"); const k = JOURS.indexOf(n.toLowerCase()); v.echeance = ajouterJours(aujourdhui(), (k - d.getDay() + 7) % 7 || 7); return ""; });
+  s = s.replace(/\b(\d{1,2})\.(\d{1,2})(?:\.(\d{2,4}))?\b/, (m, j, mo, an) => { const y = an ? (an.length === 2 ? 2000 + Number(an) : Number(an)) : Number(aujourdhui().slice(0, 4)); let iso = `${y}-${String(mo).padStart(2, "0")}-${String(j).padStart(2, "0")}`; if (!an && iso < aujourdhui()) iso = `${y + 1}${iso.slice(4)}`; v.echeance = iso; return ""; });
+  v.titre = s.replace(/\s+/g, " ").trim() || texte;
+  return v;
+}
+document.addEventListener("click", async (e) => {
+  const g = (s) => e.target.closest(s); let x;
+  if (g("[data-tx-fermer]") || e.target.id === "tx-voile") { txFermer(); return; }
+  if ((x = g("[data-tx-cocher]"))) { e.stopPropagation(); const t = parId("taches", x.dataset.txCocher); if (t) await txMaj(t.id, { statut: t.statut === "fait" ? "a_faire" : "fait" }, t.statut === "fait" ? "Tâche rouverte." : "Tâche terminée."); return; }
+  if ((x = g("[data-tx-qui]"))) { txEtat.qui = x.dataset.txQui; rendre(); return; }
+  if ((x = g("[data-tx-vue]"))) { txEtat.vue = x.dataset.txVue; txEtat.jour = null; txEtat.mode = "liste"; rendre(); return; }
+  if ((x = g("[data-tx-mode]"))) { txEtat.mode = x.dataset.txMode; txEtat.jour = null; rendre(); return; }
+  if ((x = g("[data-tx-groupe]"))) { txEtat.fermes[x.dataset.txGroupe] = !txEtat.fermes[x.dataset.txGroupe]; rendre(); return; }
+  if ((x = g("[data-tx-jour]"))) { txEtat.jour = txEtat.jour === x.dataset.txJour ? null : x.dataset.txJour; rendre(); return; }
+  if (g("[data-tx-jour-off]")) { txEtat.jour = null; rendre(); return; }
+  if ((x = g("[data-tx-mois]"))) { const b = new Date((txEtat.mois || aujourdhui().slice(0, 7)) + "-01T12:00:00"); b.setMonth(b.getMonth() + Number(x.dataset.txMois)); txEtat.mois = isoLocal(b).slice(0, 7); rendre(); return; }
+  const t = parId("taches", txOuverte);
+  if (t && (x = g("[data-tx-date]"))) { await txMaj(t.id, { echeance: x.dataset.txDate || null }, x.dataset.txDate ? "Échéance : " + txDate(x.dataset.txDate) : "Échéance retirée."); return; }
+  if (t && (x = g("[data-tx-assigne]"))) { await txMaj(t.id, { responsable_id: x.dataset.txAssigne }, "Assignée à " + prenomDe(x.dataset.txAssigne) + "."); return; }
+  if (t && (x = g("[data-tx-prio]"))) { await txMaj(t.id, { priorite: Number(x.dataset.txPrio) }); return; }
+  if (t && (x = g("[data-tx-ck]"))) { const ck = (t.checklist || []).map((c, i) => (i === Number(x.dataset.txCk) ? { ...c, fait: !c.fait } : c)); await txMaj(t.id, { checklist: ck }); return; }
+  if (t && (x = g("[data-tx-ck-suppr]"))) { const ck = (t.checklist || []).filter((c, i) => i !== Number(x.dataset.txCkSuppr)); await txMaj(t.id, { checklist: ck }); return; }
+  if (t && g("[data-tx-supprimer]")) {
+    if (!txSuppr) { txSuppr = true; txTiroir(); return; }
+    try { await supprimerLigne("taches", t.id); toast("Tâche supprimée."); txFermer(); rendre(); } catch (err) { toast(msgErreur(err), "erreur"); }
+    return;
+  }
+  if ((x = g("[data-tx-ouvrir]"))) { txOuvrir(x.dataset.txOuvrir); return; }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && txOuverte && !document.querySelector("dialog[open]")) { txFermer(); return; }
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-tx-ouvrir]")) { e.preventDefault(); txOuvrir(e.target.dataset.txOuvrir); }
+});
+document.addEventListener("input", (e) => { if (e.target.id === "tx-titre") { e.target.style.height = "auto"; e.target.style.height = e.target.scrollHeight + "px"; } });
+document.addEventListener("change", async (e) => {
+  const t = parId("taches", txOuverte); if (!t) return;
+  const id = e.target.id;
+  if (id === "tx-titre" && e.target.value.trim() && e.target.value.trim() !== t.titre) await txMaj(t.id, { titre: e.target.value.trim() }, "Titre enregistré.");
+  if (id === "tx-notes" && e.target.value !== (t.description || "")) await txMaj(t.id, { description: e.target.value || null }, "Notes enregistrées.");
+  if (id === "tx-date") await txMaj(t.id, { echeance: e.target.value || null });
+  if (id === "tx-projet") await txMaj(t.id, { projet_id: e.target.value || null });
+  if (id === "tx-statut") await txMaj(t.id, { statut: e.target.value });
+  if (id === "tx-valideur") await txMaj(t.id, { valideur_id: e.target.value || null });
+});
+document.addEventListener("submit", async (e) => {
+  if (e.target.id === "tx-ajout") {
+    e.preventDefault();
+    const champ = $("#tx-ajout-texte"), texte = champ.value.trim(); if (!texte) return;
+    const v = txAnalyser(texte), val = { titre: v.titre, responsable_id: v.responsable_id || null, echeance: v.echeance, projet_id: v.projet_id, statut: "a_faire" };
+    if (txColonnes()) val.priorite = v.priorite;
+    try { await enregistrer("taches", val); champ.value = ""; toast((v.responsable_id && v.responsable_id !== moi()?.id ? "Envoyée à " + prenomDe(v.responsable_id) : "Tâche ajoutée") + (v.echeance ? " · " + txDate(v.echeance) : "") + "."); rendre(); $("#tx-ajout-texte")?.focus(); }
+    catch (err) { toast(msgErreur(err), "erreur"); }
+    return;
+  }
+  const t = parId("taches", txOuverte); if (!t) return;
+  if (e.target.id === "tx-ck-ajout") { e.preventDefault(); const v = $("#tx-ck-texte").value.trim(); if (!v) return; await txMaj(t.id, { checklist: [...(t.checklist || []), { texte: v, fait: false }] }); $("#tx-ck-texte")?.focus(); }
+  if (e.target.id === "tx-com-ajout") {
+    e.preventDefault(); const v = $("#tx-com-texte").value.trim(); if (!v) return;
+    try { await enregistrer("commentaires", { tache_id: t.id, membre_id: moi()?.id || null, texte: v }); txTiroir(); rendre(); } catch (err) { toast(msgErreur(err), "erreur"); }
+  }
+});
+setInterval(() => { if (lireRoute().page === "taches" && !document.activeElement?.closest("#contenu input, #contenu textarea") && !txOuverte) { const h = $(".tx-horloge"); if (h) { const d = new Date(); h.innerHTML = `${txHorloge()}<div><b>${d.toLocaleTimeString("fr-CH", { hour: "2-digit", minute: "2-digit" })}</b><span>${esc(d.toLocaleDateString("fr-CH", { weekday: "long", day: "numeric", month: "long" }))}</span></div>`; } } }, 30000);
+
 demarrer();
 </script>
 </body>

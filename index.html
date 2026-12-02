@@ -1210,6 +1210,15 @@ b.mention { color: var(--corail); font-weight: 700; }
 .nx-reg b { display: block; font-size: .92rem; }
 .nx-reg small { color: var(--texte-3); font-size: .82rem; }
 .nx-reg input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--corail); flex: none; }
+.nx-propo { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin: 0 0 12px; border-radius: 18px; background: color-mix(in srgb, var(--corail) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--corail) 30%, transparent); }
+.nx-propo > svg { width: 22px; height: 22px; color: var(--corail); flex: none; }
+.nx-propo > div { flex: 1; min-width: 0; }
+.nx-propo b { display: block; font-size: .92rem; }
+.nx-propo small { color: var(--texte-2); font-size: .82rem; line-height: 1.4; }
+.nx-propo .btn { flex: none; }
+.ac-propo { margin-bottom: 18px; }
+.ac-propo .nx-propo { margin: 0; background: var(--vitre); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); }
+@media (max-width: 600px) { .nx-propo { flex-wrap: wrap; } .nx-propo > div { flex-basis: calc(100% - 40px); } }
 </style>
 </head>
 <body>
@@ -6946,21 +6955,26 @@ async function nxChargerPrefs() {
   if (error) { nxPrefsAbsentes = true; return; }
   nxParMail = data ? data.par_mail !== false : true;
 }
+function nxPropo() {
+  const ios = nxIOS() && !nxInstallee();
+  if (!(nxEtatPush === "inactif" || (nxEtatPush === "impossible" && ios))) return "";
+  return `<div class="nx-propo">${icone("cloche")}<div><b>Être prévenu sur cet appareil, même dashboard fermé ?</b><small>${ios ? "Sur iPhone : Safari, Partager, « Sur l’écran d’accueil », puis ouvre le dashboard depuis l’icône et touche Activer." : "Une mention, une tâche confiée ou à valider arrive comme un message, même quand le dashboard est fermé."}</small></div><button type="button" class="btn mini corail" data-nx-push="on">Activer</button></div>`;
+}
 function sectionNotifs() {
-  if (nxNotifsAbsentes) return "";
+  if (nxNotifsAbsentes) { nxNotifsAbsentes = false; setTimeout(() => chargerNotifs(true), 0); }
   const m = moi(), ios = nxIOS() && !nxInstallee();
   const etat = { actif: "Activé : tu es prévenu même dashboard fermé.", inactif: "Pas activé sur cet appareil.", refuse: "Bloqué par le navigateur : réautorise-le dans ses réglages.", impossible: ios ? "Sur iPhone, ajoute d’abord le dashboard à l’écran d’accueil." : "Ce navigateur ne gère pas le push.", inconnu: "Vérification…" }[nxEtatPush];
   return `<section class="carte"><header><h2>Notifications</h2></header>
     <p class="petit muted" style="margin:0 0 12px">Quand quelqu’un écrit @${esc(nxPrenom(m) || "Prénom")}, te confie une tâche ou attend ta validation.</p>
-    <div class="nx-reg"><div><b>Sur cet appareil</b><small>${esc(etat)}</small></div>${nxEtatPush === "actif" ? `<button type="button" class="btn mini" data-nx-push="off">Couper</button>` : nxEtatPush === "inactif" || (nxEtatPush === "impossible" && ios) ? `<button type="button" class="btn mini corail" data-nx-push="on">Activer</button>` : ""}</div>
-    ${ios ? `<p class="petit muted" style="margin:6px 0 10px">iPhone : dans Safari, touche Partager puis « Sur l’écran d’accueil ». Ouvre ensuite le dashboard depuis la nouvelle icône et touche Activer.</p>` : ""}
+    ${nxPropo()}
+    <div class="nx-reg"><div><b>Sur cet appareil</b><small>${esc(etat)}</small></div>${nxEtatPush === "actif" ? `<button type="button" class="btn mini" data-nx-push="off">Couper</button>` : ""}</div>
     ${nxPrefsAbsentes ? "" : `<label class="nx-reg"><div><b>Par e-mail</b><small>${esc(m?.email || "")}</small></div><input type="checkbox" id="nx-par-mail" ${nxParMail ? "checked" : ""}></label>`}
   </section>`;
 }
 {
   const rendreReglagesFond = PAGES.reglages.rendre;
   PAGES.reglages.rendre = function () {
-    const html = rendreReglagesFond(), k = '<section class="carte"><header><h2>Fond d’écran';
+    const html = rendreReglagesFond(), k = html.includes('<section class="carte"><header><h2>Affichage') ? '<section class="carte"><header><h2>Affichage' : '<section class="carte"><header><h2>Fond d’écran';
     const i = html.indexOf(k);
     return i < 0 ? html + sectionNotifs() : html.slice(0, i) + sectionNotifs() + html.slice(i);
   };
@@ -6995,6 +7009,19 @@ window.addEventListener("hashchange", nxRouteNotif);
     nxRouteNotif();
     nxRafraichir();
   }, 500);
+}
+
+
+/* Proposition sur Ma journée tant que l'appareil n'est pas activé (« Plus tard » = on redemande dans 7 jours) */
+{
+  const rendreAccueilSansPropo = PAGES.accueil.rendre;
+  PAGES.accueil.rendre = function () {
+    const html = rendreAccueilSansPropo(), p = typeof nxPropo === "function" ? nxPropo() : "";
+    const plusTard = Number(lireStockage("nx-propo-push") || 0);
+    if (!p || Date.now() - plusTard < 7 * 86400000) return html;
+    return html.replace('<div class="ac">', `<div class="ac-propo">${p.replace('</div><button', '</div><button type="button" class="btn mini discret" data-nx-plus-tard>Plus tard</button><button')}</div><div class="ac">`);
+  };
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-nx-plus-tard]")) { ecrireStockage("nx-propo-push", String(Date.now())); rendre(); } });
 }
 
 demarrer();

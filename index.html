@@ -8,6 +8,10 @@
 <title>NexusLab, dashboard</title>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nexus">
 <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* ==========================================================================
@@ -1202,6 +1206,10 @@ b.mention { color: var(--corail); font-weight: 700; }
 .nx-sug button { display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 8px 10px; border-radius: 12px; cursor: pointer; font: inherit; font-size: .88rem; font-weight: 600; color: var(--texte); text-align: left; }
 .nx-sug button.on, .nx-sug button:hover { background: var(--vitre-ligne); }
 @media (max-width: 900px) { .nx-panneau { position: fixed; left: 12px; right: 12px; top: 76px; width: auto; } }
+.nx-reg { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 0; border-top: 1px solid var(--vitre-ligne); }
+.nx-reg b { display: block; font-size: .92rem; }
+.nx-reg small { color: var(--texte-3); font-size: .82rem; }
+.nx-reg input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--corail); flex: none; }
 </style>
 </head>
 <body>
@@ -6754,7 +6762,8 @@ async function detecterNotifs(table, valeurs, avant, row) {
     for (const id of mentionsDans(v)) if (!anciennes.has(id)) ajoute(id, "mention", `${qui} t’a mentionné${ctx.nom ? " dans « " + ctx.nom + " »" : ""}`, nxExtrait(v, parId("membres", id)));
   }
   if (!lignes.length) return;
-  const { error } = await sb.from("notifications").insert(lignes);
+  const { data: crees, error } = await sb.from("notifications").insert(lignes).select("id");
+  if (!error && crees?.length) sb.functions.invoke("notifier", { body: { ids: crees.map((x) => x.id) } }).catch(() => {});
   if (error) { if (/notifications|does not exist|schema cache/i.test(error.message || "") || ["42P01", "PGRST205"].includes(error.code)) nxNotifsAbsentes = true; return; }
   toast(lignes.length === 1 ? `${prenomDe(lignes[0].membre_id)} est prévenu${lignes[0].type === "mention" ? " de la mention" : ""}.` : `${lignes.length} personnes prévenues.`);
 }
@@ -6808,10 +6817,10 @@ function nxMajCloche() {
 }
 function nxRendrePanneau() {
   const p = $("#nx-panneau"), nonLues = nxNotifs.filter((x) => !x.lu).length;
-  const peutActiver = "Notification" in window && Notification.permission === "default";
+  const peutActiver = typeof nxEtatPush !== "undefined" && (nxEtatPush === "inactif" || (nxEtatPush === "impossible" && nxIOS() && !nxInstallee()));
   p.innerHTML = `<header><b>Notifications</b>${nonLues ? `<button type="button" data-nx-tout>Tout marquer comme lu</button>` : ""}</header>
     <div class="nx-liste">${nxNotifs.length ? nxNotifs.map((n) => `<button type="button" class="nx-item${n.lu ? "" : " non-lu"}" data-nx="${n.id}">${avatar(n.auteur_id, "")}<span class="nx-corps"><b>${esc(n.titre)}</b>${n.texte ? `<span>${avecMentions(n.texte)}</span>` : ""}<small>${esc(nxDepuis(n.cree_le))}</small></span></button>`).join("") : '<div class="nx-vide">Rien pour l’instant. Quand quelqu’un écrit @' + esc(nxPrenom(moi()) || "ton prénom") + ' ou te confie une tâche, ça arrive ici.</div>'}</div>
-    ${peutActiver ? `<footer><button type="button" data-nx-autoriser>${icone("cloche")}Recevoir aussi les notifications sur cet appareil</button></footer>` : ""}`;
+    ${peutActiver ? `<footer><button type="button" data-nx-push="on">${icone("cloche")}Être prévenu sur cet appareil, même dashboard fermé</button></footer>` : ""}`;
 }
 async function nxMarquer(ids) {
   if (!ids.length) return;
@@ -6885,6 +6894,108 @@ document.addEventListener("keydown", (e) => {
   else if (e.key === "Escape") { e.stopPropagation(); nxFermerSug(); }
 }, true);
 document.addEventListener("focusout", (e) => { if (nxSug && e.target === nxSug.el) setTimeout(nxFermerSug, 150); });
+
+
+/* --- Notifications sur le téléphone (push) et par e-mail (02.12.2026) ---
+   Fonction Edge « notifier » : envoie l'e-mail (Resend) et le push. Migration 024.
+   iPhone : le push ne marche que si le dashboard est ajouté à l'écran d'accueil (iOS 16.4 ou plus). */
+let nxSw = null, nxEtatPush = "inconnu", nxParMail = true, nxPrefsAbsentes = false;
+const nxPushPossible = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const nxIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const nxInstallee = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").then((r) => { nxSw = r; nxVerifierPush(); }).catch(() => {});
+  navigator.serviceWorker.addEventListener("message", (e) => { if (e.data && e.data.nxUrl) { const h = new URL(e.data.nxUrl, location.href).hash; if (h) { location.hash = h; } } });
+}
+function nxOctets(b) { const p = "=".repeat((4 - (b.length % 4)) % 4), s = atob((b + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(s, (c) => c.charCodeAt(0)); }
+async function nxAboActuel() { try { const r = nxSw || (await navigator.serviceWorker.ready); return await r.pushManager.getSubscription(); } catch { return null; } }
+async function nxVerifierPush() {
+  if (!nxPushPossible()) { nxEtatPush = "impossible"; return; }
+  nxEtatPush = Notification.permission === "denied" ? "refuse" : (await nxAboActuel()) ? "actif" : "inactif";
+}
+function nxRafraichir() { if (lireRoute().page === "reglages" && !dlg.open) rendre(); if (!$("#nx-panneau")?.hidden) nxRendrePanneau(); }
+async function nxActiverPush() {
+  if (!nxPushPossible()) {
+    toast(nxIOS() && !nxInstallee() ? "Sur iPhone : ajoute d’abord le dashboard à l’écran d’accueil (Partager, puis « Sur l’écran d’accueil »), ouvre-le depuis l’icône et active ici." : "Ce navigateur ne gère pas les notifications push.", "erreur");
+    return;
+  }
+  const perm = await Notification.requestPermission();
+  if (perm !== "granted") { nxEtatPush = perm === "denied" ? "refuse" : "inactif"; toast("Notifications refusées : tu peux les réautoriser dans les réglages du navigateur.", "erreur"); nxRafraichir(); return; }
+  try {
+    const { data, error } = await sb.functions.invoke("notifier", { body: { action: "cle" } });
+    if (error || !data || !data.cle) throw error || new Error("Clé de notification introuvable.");
+    const r = await navigator.serviceWorker.ready;
+    let abo = await r.pushManager.getSubscription();
+    if (!abo) abo = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: nxOctets(data.cle) });
+    const j = abo.toJSON(), ua = navigator.userAgent;
+    const appareil = nxIOS() ? "iPhone ou iPad" : /Android/i.test(ua) ? "Android" : /Mac/i.test(ua) ? "Mac" : /Win/i.test(ua) ? "Windows" : "Appareil";
+    const { error: e2 } = await sb.from("abonnements_push").upsert({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, appareil }, { onConflict: "endpoint" });
+    if (e2) throw e2;
+    nxEtatPush = "actif";
+    toast("C’est activé : cet appareil reçoit les notifications, même dashboard fermé.");
+  } catch (err) { toast("Activation impossible pour l’instant : " + msgErreur(err), "erreur"); }
+  nxRafraichir();
+}
+async function nxCouperPush() {
+  const abo = await nxAboActuel();
+  if (abo) { await sb.from("abonnements_push").delete().eq("endpoint", abo.endpoint); await abo.unsubscribe().catch(() => {}); }
+  nxEtatPush = "inactif"; toast("Cet appareil ne reçoit plus les notifications."); nxRafraichir();
+}
+async function nxChargerPrefs() {
+  const { data, error } = await sb.from("reglages_notifs").select("par_mail").maybeSingle();
+  if (error) { nxPrefsAbsentes = true; return; }
+  nxParMail = data ? data.par_mail !== false : true;
+}
+function sectionNotifs() {
+  if (nxNotifsAbsentes) return "";
+  const m = moi(), ios = nxIOS() && !nxInstallee();
+  const etat = { actif: "Activé : tu es prévenu même dashboard fermé.", inactif: "Pas activé sur cet appareil.", refuse: "Bloqué par le navigateur : réautorise-le dans ses réglages.", impossible: ios ? "Sur iPhone, ajoute d’abord le dashboard à l’écran d’accueil." : "Ce navigateur ne gère pas le push.", inconnu: "Vérification…" }[nxEtatPush];
+  return `<section class="carte"><header><h2>Notifications</h2></header>
+    <p class="petit muted" style="margin:0 0 12px">Quand quelqu’un écrit @${esc(nxPrenom(m) || "Prénom")}, te confie une tâche ou attend ta validation.</p>
+    <div class="nx-reg"><div><b>Sur cet appareil</b><small>${esc(etat)}</small></div>${nxEtatPush === "actif" ? `<button type="button" class="btn mini" data-nx-push="off">Couper</button>` : nxEtatPush === "inactif" || (nxEtatPush === "impossible" && ios) ? `<button type="button" class="btn mini corail" data-nx-push="on">Activer</button>` : ""}</div>
+    ${ios ? `<p class="petit muted" style="margin:6px 0 10px">iPhone : dans Safari, touche Partager puis « Sur l’écran d’accueil ». Ouvre ensuite le dashboard depuis la nouvelle icône et touche Activer.</p>` : ""}
+    ${nxPrefsAbsentes ? "" : `<label class="nx-reg"><div><b>Par e-mail</b><small>${esc(m?.email || "")}</small></div><input type="checkbox" id="nx-par-mail" ${nxParMail ? "checked" : ""}></label>`}
+  </section>`;
+}
+{
+  const rendreReglagesFond = PAGES.reglages.rendre;
+  PAGES.reglages.rendre = function () {
+    const html = rendreReglagesFond(), k = '<section class="carte"><header><h2>Fond d’écran';
+    const i = html.indexOf(k);
+    return i < 0 ? html + sectionNotifs() : html.slice(0, i) + sectionNotifs() + html.slice(i);
+  };
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-nx-push]");
+  if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  if (b.dataset.nxPush === "on") nxActiverPush(); else nxCouperPush();
+}, true);
+document.addEventListener("change", async (e) => {
+  if (e.target.id !== "nx-par-mail") return;
+  nxParMail = e.target.checked;
+  const { error } = await sb.from("reglages_notifs").upsert({ membre_id: moi()?.id, par_mail: nxParMail, modifie_le: new Date().toISOString() }, { onConflict: "membre_id" });
+  toast(error ? msgErreur(error) : nxParMail ? "Tu recevras aussi un e-mail." : "Plus d’e-mail : seulement la cloche et le push.", error ? "erreur" : undefined);
+});
+/* Lien d'un e-mail ou d'un push : #/notif/<id> ouvre la notification */
+async function nxRouteNotif() {
+  const x = location.hash.match(/^#\/notif\/([0-9a-f-]{36})/i);
+  if (!x || !nxPret) return;
+  history.replaceState(null, "", "#/");
+  rendre();
+  if (!nxNotifs.find((n) => n.id === x[1])) await chargerNotifs();
+  if (nxNotifs.find((n) => n.id === x[1])) nxOuvrir(x[1]); else toast("Cette notification n’existe plus.");
+}
+window.addEventListener("hashchange", nxRouteNotif);
+{
+  const attendre = setInterval(async () => {
+    if (!nxPret || !moi()) return;
+    clearInterval(attendre);
+    await Promise.all([nxChargerPrefs(), nxVerifierPush()]);
+    nxRouteNotif();
+    nxRafraichir();
+  }, 500);
+}
 
 demarrer();
 </script>

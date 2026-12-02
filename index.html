@@ -1172,6 +1172,36 @@ body.avec-fond .couverture button { background: var(--vitre-forte); border-color
 .pc-relance { display: flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 700; color: var(--texte-2); padding-top: 8px; border-top: 1px solid var(--vitre-ligne); }
 .pc-relance svg { width: 14px; height: 14px; flex: none; }
 .pc-relance.retard { color: var(--corail); }
+
+/* ==========================================================================
+   Notifications et mentions (02.12.2026)
+   ========================================================================== */
+.nx-cloche-zone { position: relative; }
+#nx-cloche { position: relative; }
+#nx-cloche svg { width: 19px; height: 19px; }
+.nx-n { position: absolute; top: -3px; right: -3px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--corail); color: #fff; font-size: .68rem; font-weight: 800; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--anneau); }
+.nx-panneau { position: absolute; right: 0; top: calc(100% + 10px); width: min(400px, calc(100vw - 24px)); max-height: min(560px, calc(100vh - 100px)); display: flex; flex-direction: column; border-radius: 24px; background: var(--carte); border: 1px solid var(--verre-bord); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .45); z-index: 90; overflow: hidden; }
+.nx-panneau > header { display: flex; justify-content: space-between; align-items: center; padding: 16px 18px 10px; }
+.nx-panneau > header button, .nx-panneau footer button { border: 0; background: none; color: var(--texte-3); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
+.nx-panneau > header button:hover { color: var(--texte); }
+.nx-liste { overflow-y: auto; padding: 0 8px 8px; display: grid; gap: 2px; }
+.nx-item { display: flex; gap: 12px; align-items: flex-start; text-align: left; border: 0; background: none; padding: 11px 10px; border-radius: 16px; cursor: pointer; color: var(--texte); font: inherit; width: 100%; position: relative; }
+.nx-item:hover { background: var(--vitre-ligne); }
+.nx-item.non-lu { background: color-mix(in srgb, var(--corail) 8%, transparent); }
+.nx-item.non-lu::after { content: ""; position: absolute; right: 12px; top: 16px; width: 8px; height: 8px; border-radius: 50%; background: var(--corail); }
+.nx-corps { min-width: 0; display: grid; gap: 2px; padding-right: 14px; }
+.nx-corps b { font-size: .88rem; line-height: 1.3; }
+.nx-corps span { font-size: .84rem; color: var(--texte-2); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.nx-corps small { font-size: .74rem; color: var(--texte-3); }
+.nx-vide { padding: 22px 14px 26px; color: var(--texte-3); font-size: .88rem; text-align: center; line-height: 1.45; }
+.nx-panneau footer { border-top: 1px solid var(--vitre-ligne); padding: 10px 14px; }
+.nx-panneau footer button { display: inline-flex; align-items: center; gap: 8px; color: var(--texte-2); }
+.nx-panneau footer svg { width: 16px; height: 16px; }
+b.mention { color: var(--corail); font-weight: 700; }
+.nx-sug { position: fixed; z-index: 1000; width: 230px; padding: 5px; border-radius: 16px; background: var(--carte); border: 1px solid var(--verre-bord); box-shadow: 0 20px 50px -15px rgba(0, 0, 0, .45); display: grid; gap: 2px; }
+.nx-sug button { display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 8px 10px; border-radius: 12px; cursor: pointer; font: inherit; font-size: .88rem; font-weight: 600; color: var(--texte); text-align: left; }
+.nx-sug button.on, .nx-sug button:hover { background: var(--vitre-ligne); }
+@media (max-width: 900px) { .nx-panneau { position: fixed; left: 12px; right: 12px; top: 76px; width: auto; } }
 </style>
 </head>
 <body>
@@ -1829,7 +1859,7 @@ function blocCommentaires(t) {
 function listeCommentaires(tacheId) {
   const l = db.commentaires.filter((c) => c.tache_id === tacheId);
   if (!l.length) return '<div class="petit muted">Aucun commentaire.</div>';
-  return l.map((c) => `<div class="com">${avatar(c.membre_id, "")}<div class="corps"><div class="meta">${esc(parId("membres", c.membre_id)?.nom || "Ancien membre")} · ${esc(new Date(c.cree_le).toLocaleString("fr-CH", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }))}${c.membre_id && c.membre_id === moi()?.id ? ` · <button type="button" class="btn discret mini" data-com-suppr="${c.id}">Supprimer</button>` : ""}</div><div class="texte">${esc(c.texte)}</div></div></div>`).join("");
+  return l.map((c) => `<div class="com">${avatar(c.membre_id, "")}<div class="corps"><div class="meta">${esc(parId("membres", c.membre_id)?.nom || "Ancien membre")} · ${esc(new Date(c.cree_le).toLocaleString("fr-CH", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }))}${c.membre_id && c.membre_id === moi()?.id ? ` · <button type="button" class="btn discret mini" data-com-suppr="${c.id}">Supprimer</button>` : ""}</div><div class="texte">${avecMentions(c.texte)}</div></div></div>`).join("");
 }
 function brancherCommentaires(form, t) {
   const bloc = blocCommentaires(t);
@@ -6465,8 +6495,8 @@ function txTiroir() {
     ${cols ? `<div class="tx-bloc"><h4>Checklist<span style="letter-spacing:0">${ck.length ? `${ckf}/${ck.length}` : ""}</span></h4>${ck.length ? `<div class="tx-progres"><i style="width:${Math.round(ckf / ck.length * 100)}%"></i></div>` : ""}
       ${ck.map((c, i) => `<div class="tx-ck${c.fait ? " fait" : ""}"><button type="button" class="tx-coche" data-tx-ck="${i}" aria-label="Cocher ${esc(c.texte)}">${icone("coche")}</button><span>${esc(c.texte)}</span><button type="button" class="suppr" data-tx-ck-suppr="${i}" aria-label="Retirer cette étape">${icone("croix")}</button></div>`).join("")}
       <form class="tx-ck-ajout" id="tx-ck-ajout">${icone("plus")}<input id="tx-ck-texte" placeholder="Ajouter une étape" aria-label="Nouvelle étape" autocomplete="off"></form></div>` : `<div class="tx-bloc"><p class="petit muted" style="margin:0">La checklist et la priorité arrivent dès que la migration 022 est lancée dans Supabase.</p></div>`}
-    ${absente("commentaires") ? "" : `<div class="tx-bloc"><h4>Activité</h4>${coms.map((c) => `<div class="tx-com">${avatar(c.membre_id, "")}<div class="tx-bulle"><b>${esc(parId("membres", c.membre_id)?.nom || "Ancien membre")}</b><small>${esc(new Date(c.cree_le).toLocaleString("fr-CH", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }))}</small><p>${esc(c.texte)}</p></div></div>`).join("")}
-      <form class="tx-com-ajout" id="tx-com-ajout"><input id="tx-com-texte" placeholder="Écrire un commentaire" aria-label="Commentaire" autocomplete="off"><button>Envoyer</button></form></div>`}
+    ${absente("commentaires") ? "" : `<div class="tx-bloc"><h4>Activité</h4>${coms.map((c) => `<div class="tx-com">${avatar(c.membre_id, "")}<div class="tx-bulle"><b>${esc(parId("membres", c.membre_id)?.nom || "Ancien membre")}</b><small>${esc(new Date(c.cree_le).toLocaleString("fr-CH", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }))}</small><p>${avecMentions(c.texte)}</p></div></div>`).join("")}
+      <form class="tx-com-ajout" id="tx-com-ajout"><input id="tx-com-texte" placeholder="Écrire un commentaire, @ pour mentionner" aria-label="Commentaire" autocomplete="off"><button>Envoyer</button></form></div>`}
     <div class="tx-t-pied"><span>${t.cree_par ? "Créée par " + esc(prenomDe(t.cree_par)) : ""}${t.cree_le ? " le " + esc(dateFr(String(t.cree_le).slice(0, 10))) : ""}</span><button type="button" data-tx-supprimer class="${txSuppr ? "confirmer" : ""}">${txSuppr ? "Confirmer la suppression" : "Supprimer"}</button></div>
   </div>`;
   el.classList.add("on"); $("#tx-voile").classList.add("on"); el.setAttribute("aria-hidden", "false");
@@ -6667,6 +6697,194 @@ document.addEventListener("click", (e) => {
   if (b.dataset.acJour) { txEtat.jour = b.dataset.acJour; } else { txEtat.vue = b.dataset.acVue; txEtat.jour = null; }
   location.hash = "#/taches";
 });
+
+
+/* ==========================================================================
+   Notifications et mentions (02.12.2026, demande de Patrick)
+   @Prénom dans un commentaire, une note ou n'importe quel champ texte = notification
+   à la personne. Aussi : tâche confiée à quelqu'un, tâche à valider.
+   Table `notifications` (migration 023). Sans la migration, rien ne casse.
+   ========================================================================== */
+ICONES.cloche = '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>';
+const nxSansAcc = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const nxPrenom = (m) => (m?.nom || "").split(" ")[0];
+function nxMembreMentionne(mot) {
+  const n = nxSansAcc(mot);
+  if (!n) return null;
+  return membresActifs().find((m) => nxSansAcc(nxPrenom(m)) === n) || (n.length >= 3 ? membresActifs().find((m) => nxSansAcc(m.nom).replace(/\s/g, "").startsWith(n)) : null) || null;
+}
+function mentionsDans(texte) {
+  const ids = new Set();
+  for (const x of String(texte || "").matchAll(/@([\p{L}][\p{L}'’-]*)/gu)) { const m = nxMembreMentionne(x[1]); if (m) ids.add(m.id); }
+  return ids;
+}
+function avecMentions(texte) {
+  return esc(texte).replace(/@([\p{L}][\p{L}'’-]*)/gu, (tout, mot) => (nxMembreMentionne(mot) ? `<b class="mention">${tout}</b>` : tout));
+}
+function nxExtrait(texte, membre) {
+  const t = String(texte || "").replace(/\s+/g, " ").trim();
+  const i = nxSansAcc(t).indexOf("@" + nxSansAcc(nxPrenom(membre)));
+  if (t.length <= 140) return t;
+  const d = Math.max(0, i - 50);
+  return (d > 0 ? "…" : "") + t.slice(d, d + 140) + (d + 140 < t.length ? "…" : "");
+}
+function nxContexte(table, row) {
+  if (table === "taches") return { objet: "taches", objet_id: row.id, nom: row.titre, lien: "#/taches" };
+  if (table === "commentaires") return { objet: "taches", objet_id: row.tache_id, nom: parId("taches", row.tache_id)?.titre || "une tâche", lien: "#/taches" };
+  if (table === "contacts_clients") return { objet: "clients", objet_id: row.client_id, nom: nomClient(row.client_id), lien: "#/clients/" + row.client_id };
+  const routes = { clients: "#/clients/", projets: "#/projets/", reunions: "#/reunions/" };
+  const pages = { pages: "#/wiki", situations: "#/situations", cahiers_charges: "#/cahiers", depenses: "#/depenses", devis_factures: "#/devis", objectifs: "#/objectifs", decisions: "#/reunions", entretiens: "#/entretiens" };
+  return { objet: table, objet_id: row.id, nom: row.nom || row.titre || row.quoi || row.numero || "", lien: routes[table] ? routes[table] + row.id : pages[table] || "#/" };
+}
+const NX_IGNORER = new Set(["notifications", "parametres", "coffre", "acces_clients", "vues_jury", "recettes_historique", "mails_envoyes", "mails_recus"]);
+async function detecterNotifs(table, valeurs, avant, row) {
+  if (nxNotifsAbsentes || NX_IGNORER.has(table) || !row || !valeurs) return;
+  const m = moi(); if (!m) return;
+  const ctx = nxContexte(table, row), qui = nxPrenom(m) || "Quelqu’un", dejaPrevenu = new Set([m.id]), lignes = [];
+  const ajoute = (membreId, type, titre, texte) => { if (!membreId || dejaPrevenu.has(membreId)) return; dejaPrevenu.add(membreId); lignes.push({ membre_id: membreId, type, titre, texte, objet: ctx.objet, objet_id: ctx.objet_id || null, lien: ctx.lien }); };
+  if (table === "taches") {
+    if (valeurs.responsable_id && valeurs.responsable_id !== avant?.responsable_id)
+      ajoute(valeurs.responsable_id, "assignation", `${qui} t’a confié une tâche`, row.titre + (row.echeance ? ` · pour le ${dateFr(row.echeance)}` : ""));
+    if (valeurs.statut === "a_valider" && avant?.statut !== "a_valider")
+      ajoute(row.valideur_id, "validation", `${qui} attend ta validation`, row.titre);
+  }
+  for (const [k, v] of Object.entries(valeurs)) {
+    if (typeof v !== "string" || !v.includes("@")) continue;
+    const anciennes = mentionsDans(avant?.[k]);
+    for (const id of mentionsDans(v)) if (!anciennes.has(id)) ajoute(id, "mention", `${qui} t’a mentionné${ctx.nom ? " dans « " + ctx.nom + " »" : ""}`, nxExtrait(v, parId("membres", id)));
+  }
+  if (!lignes.length) return;
+  const { error } = await sb.from("notifications").insert(lignes);
+  if (error) { if (/notifications|does not exist|schema cache/i.test(error.message || "") || ["42P01", "PGRST205"].includes(error.code)) nxNotifsAbsentes = true; return; }
+  toast(lignes.length === 1 ? `${prenomDe(lignes[0].membre_id)} est prévenu${lignes[0].type === "mention" ? " de la mention" : ""}.` : `${lignes.length} personnes prévenues.`);
+}
+const enregistrerSansNotif = enregistrer;
+enregistrer = async function (table, valeurs, id) {
+  const avant = id ? { ...(parId(table, id) || {}) } : null;
+  const data = await enregistrerSansNotif(table, valeurs, id);
+  try { await detecterNotifs(table, valeurs, avant, data || (id ? parId(table, id) : null)); } catch { /* une notification ratée ne bloque jamais l'enregistrement */ }
+  return data;
+};
+
+/* --- Centre de notifications : cloche en haut --- */
+let nxNotifs = [], nxNotifsAbsentes = false, nxPret = false, nxVues = new Set(), nxCanal = null;
+function nxDepuis(ts) {
+  const d = (Date.now() - new Date(ts).getTime()) / 60000;
+  if (d < 1) return "à l’instant";
+  if (d < 60) return `il y a ${Math.floor(d)} min`;
+  if (d < 60 * 24) return `il y a ${Math.floor(d / 60)} h`;
+  if (d < 60 * 48) return "hier";
+  return new Date(ts).toLocaleDateString("fr-CH", { day: "numeric", month: "short" });
+}
+async function chargerNotifs(premiere) {
+  if (nxNotifsAbsentes || !session || !moi()) return;
+  const { data, error } = await sb.from("notifications").select("*").order("cree_le", { ascending: false }).limit(50);
+  if (error) { if (["42P01", "PGRST205"].includes(error.code) || /does not exist|schema cache/i.test(error.message || "")) { nxNotifsAbsentes = true; $("#nx-cloche-zone")?.remove(); } return; }
+  const nouvelles = (data || []).filter((n) => !n.lu && !nxVues.has(n.id));
+  data.forEach((n) => nxVues.add(n.id));
+  nxNotifs = data || [];
+  if (!premiere) nouvelles.forEach(nxAnnoncer);
+  nxMajCloche();
+}
+function nxAnnoncer(n) {
+  toast(n.titre);
+  try {
+    if ("Notification" in window && Notification.permission === "granted" && document.visibilityState !== "visible") {
+      const x = new Notification(n.titre, { body: n.texte || "", tag: n.id, icon: "favicon.svg" });
+      x.onclick = () => { window.focus(); nxOuvrir(n.id); x.close(); };
+    }
+  } catch { /* navigateur sans notifications */ }
+}
+function nxMajCloche() {
+  if (!$("#nx-cloche-zone")) {
+    const t = $("#btn-theme"); if (!t) return;
+    t.insertAdjacentHTML("beforebegin", `<div class="nx-cloche-zone" id="nx-cloche-zone"><button class="rond-btn" type="button" id="nx-cloche" aria-label="Notifications" aria-expanded="false">${icone("cloche")}<span class="nx-n" hidden></span></button><div class="nx-panneau" id="nx-panneau" hidden></div></div>`);
+  }
+  const n = nxNotifs.filter((x) => !x.lu).length, b = $("#nx-cloche .nx-n");
+  b.hidden = !n; b.textContent = n > 9 ? "9+" : n;
+  $("#nx-cloche").setAttribute("aria-label", n ? `${n} notification${n > 1 ? "s" : ""} non lue${n > 1 ? "s" : ""}` : "Notifications");
+  document.title = (n ? `(${n}) ` : "") + document.title.replace(/^\(\d+\+?\)\s/, "");
+  if (!$("#nx-panneau").hidden) nxRendrePanneau();
+}
+function nxRendrePanneau() {
+  const p = $("#nx-panneau"), nonLues = nxNotifs.filter((x) => !x.lu).length;
+  const peutActiver = "Notification" in window && Notification.permission === "default";
+  p.innerHTML = `<header><b>Notifications</b>${nonLues ? `<button type="button" data-nx-tout>Tout marquer comme lu</button>` : ""}</header>
+    <div class="nx-liste">${nxNotifs.length ? nxNotifs.map((n) => `<button type="button" class="nx-item${n.lu ? "" : " non-lu"}" data-nx="${n.id}">${avatar(n.auteur_id, "")}<span class="nx-corps"><b>${esc(n.titre)}</b>${n.texte ? `<span>${avecMentions(n.texte)}</span>` : ""}<small>${esc(nxDepuis(n.cree_le))}</small></span></button>`).join("") : '<div class="nx-vide">Rien pour l’instant. Quand quelqu’un écrit @' + esc(nxPrenom(moi()) || "ton prénom") + ' ou te confie une tâche, ça arrive ici.</div>'}</div>
+    ${peutActiver ? `<footer><button type="button" data-nx-autoriser>${icone("cloche")}Recevoir aussi les notifications sur cet appareil</button></footer>` : ""}`;
+}
+async function nxMarquer(ids) {
+  if (!ids.length) return;
+  nxNotifs.forEach((n) => { if (ids.includes(n.id)) n.lu = true; });
+  nxMajCloche();
+  try { await sb.from("notifications").update({ lu: true }).in("id", ids); } catch { /* réessayé au prochain chargement */ }
+}
+function nxOuvrir(id) {
+  const n = nxNotifs.find((x) => x.id === id); if (!n) return;
+  nxMarquer([id]); nxFermer();
+  if (n.objet === "taches" && n.objet_id) {
+    if (lireRoute().page !== "taches") location.hash = "#/taches";
+    setTimeout(() => { if (parId("taches", n.objet_id)) txOuvrir(n.objet_id); else toast("Cette tâche a été supprimée."); }, 250);
+  } else if (n.lien) location.hash = n.lien;
+}
+function nxFermer() { const p = $("#nx-panneau"); if (p) { p.hidden = true; $("#nx-cloche").setAttribute("aria-expanded", "false"); } }
+document.addEventListener("click", async (e) => {
+  if (e.target.closest("#nx-cloche")) { const p = $("#nx-panneau"); p.hidden = !p.hidden; $("#nx-cloche").setAttribute("aria-expanded", String(!p.hidden)); if (!p.hidden) { nxRendrePanneau(); chargerNotifs(); } return; }
+  const it = e.target.closest("[data-nx]"); if (it) { nxOuvrir(it.dataset.nx); return; }
+  if (e.target.closest("[data-nx-tout]")) { nxMarquer(nxNotifs.filter((n) => !n.lu).map((n) => n.id)); return; }
+  if (e.target.closest("[data-nx-autoriser]")) { try { const r = await Notification.requestPermission(); toast(r === "granted" ? "C’est activé : tu seras prévenu même quand l’onglet est en arrière-plan." : "Pas activé. Tu peux changer ça dans les réglages du navigateur."); } catch { /* */ } nxRendrePanneau(); return; }
+  if (!e.target.closest("#nx-cloche-zone")) nxFermer();
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") nxFermer(); });
+function nxBrancherTempsReel() {
+  if (nxCanal || !sb.channel || !moi()) return;
+  try {
+    nxCanal = sb.channel("notifs-" + moi().id).on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: "membre_id=eq." + moi().id }, () => chargerNotifs()).subscribe();
+  } catch { nxCanal = null; }
+}
+setInterval(async () => {
+  if (!session || !dejaEntre || !db.membres.length || nxNotifsAbsentes) return;
+  if (!nxPret) { nxPret = true; await chargerNotifs(true); nxBrancherTempsReel(); return; }
+  if (document.visibilityState === "visible" || !nxCanal) chargerNotifs();
+}, 2000 * 15);
+setTimeout(async () => { if (session && dejaEntre && db.membres.length && !nxPret) { nxPret = true; await chargerNotifs(true); nxBrancherTempsReel(); } }, 2500);
+window.addEventListener("focus", () => { if (nxPret) chargerNotifs(); });
+
+/* --- Suggestions quand on tape @ dans un champ texte --- */
+let nxSug = null;
+function nxChampTexte(el) { return el && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && ["text", ""].includes(el.type || "") && el.type !== "search")) && !el.closest("#nx-panneau") && !el.closest(".palette"); }
+function nxFermerSug() { nxSug?.boite.remove(); nxSug = null; }
+document.addEventListener("input", (e) => {
+  const el = e.target; if (!nxChampTexte(el)) return;
+  const avant = el.value.slice(0, el.selectionStart ?? el.value.length), m = avant.match(/(?:^|\s)@([\p{L}'’-]*)$/u);
+  if (!m) { nxFermerSug(); return; }
+  const n = nxSansAcc(m[1]), liste = membresActifs().filter((x) => x.id !== moi()?.id && nxSansAcc(x.nom).replace(/\s/g, "").startsWith(n)).slice(0, 6);
+  if (!liste.length) { nxFermerSug(); return; }
+  nxFermerSug();
+  const r = el.getBoundingClientRect(), boite = document.createElement("div");
+  boite.className = "nx-sug";
+  boite.style.left = Math.min(r.left, innerWidth - 240) + "px";
+  boite.style.top = (r.bottom + 6 + 220 > innerHeight ? Math.max(8, r.top - 6 - liste.length * 44) : r.bottom + 6) + "px";
+  boite.innerHTML = liste.map((x, i) => `<button type="button" data-nx-sug="${x.id}" class="${i ? "" : "on"}">${avatar(x.id, "")}<span>${esc(x.nom)}</span></button>`).join("");
+  (el.closest("dialog") || document.body).appendChild(boite);
+  nxSug = { el, boite, debut: avant.length - m[1].length - 1, fin: avant.length, i: 0, liste };
+});
+function nxChoisirSug(id) {
+  if (!nxSug) return;
+  const { el, debut, fin } = nxSug, mot = "@" + nxPrenom(parId("membres", id)) + " ";
+  el.value = el.value.slice(0, debut) + mot + el.value.slice(fin);
+  const pos = debut + mot.length; el.focus(); el.setSelectionRange(pos, pos);
+  el.dispatchEvent(new Event("input", { bubbles: true })); nxFermerSug();
+}
+document.addEventListener("mousedown", (e) => { const b = e.target.closest("[data-nx-sug]"); if (b) { e.preventDefault(); nxChoisirSug(b.dataset.nxSug); } else if (nxSug && !e.target.closest(".nx-sug")) nxFermerSug(); });
+document.addEventListener("keydown", (e) => {
+  if (!nxSug || e.target !== nxSug.el) return;
+  const bs = [...nxSug.boite.querySelectorAll("button")];
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); nxSug.i = (nxSug.i + (e.key === "ArrowDown" ? 1 : bs.length - 1)) % bs.length; bs.forEach((b, i) => b.classList.toggle("on", i === nxSug.i)); }
+  else if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); e.stopPropagation(); nxChoisirSug(bs[nxSug.i].dataset.nxSug); }
+  else if (e.key === "Escape") { e.stopPropagation(); nxFermerSug(); }
+}, true);
+document.addEventListener("focusout", (e) => { if (nxSug && e.target === nxSug.el) setTimeout(nxFermerSug, 150); });
 
 demarrer();
 </script>

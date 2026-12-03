@@ -2,7 +2,7 @@
 <html lang="fr-CH">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="light dark">
 <title>NexusLab, dashboard</title>
@@ -1277,6 +1277,31 @@ b.mention { color: var(--corail); font-weight: 700; }
   .tx-vues svg { display: none; }
   .tx-liste { padding: 14px 12px; }
   .tx-tache { padding: 10px 12px; }
+}
+
+/* ==========================================================================
+   03.12.2026 (2) : squelette de chargement, fondus haut et bas, îlot du bas
+   ========================================================================== */
+.sq { display: block; background: linear-gradient(90deg, var(--vitre-ligne) 0%, color-mix(in srgb, var(--vitre-ligne) 35%, transparent) 50%, var(--vitre-ligne) 100%); background-size: 200% 100%; animation: sq-brille 1.4s ease-in-out infinite; }
+@keyframes sq-brille { from { background-position: 120% 0; } to { background-position: -80% 0; } }
+@media (prefers-reduced-motion: reduce) { .sq { animation: none; } }
+.sq-carte { display: grid; gap: 12px; align-content: start; }
+.sq-ligne { display: flex; gap: 12px; align-items: center; padding: 6px 0; }
+.sq-bloc { display: grid; gap: 8px; padding: 14px; border-radius: 18px; background: var(--vitre-forte); }
+.sq-page { display: grid; gap: 14px; }
+.sq-page:not(.ac) .sq-carte { background: var(--vitre); border: 1px solid var(--verre-bord); border-radius: 26px; padding: 22px; }
+:root { --voile: rgba(244, 243, 240, .62); --voile-bas: rgba(244, 243, 240, .94); }
+:root[data-theme="nuit"] { --voile: rgba(12, 14, 26, .55); --voile-bas: rgba(12, 14, 26, .92); }
+.fondu-haut, .fondu-bas { display: none; }
+@media (max-width: 900px) {
+  .haut { top: calc(8px + env(safe-area-inset-top, 0px)); }
+  .fondu-haut, .fondu-bas { display: block; position: fixed; left: 0; right: 0; pointer-events: none; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .fondu-haut { top: 0; height: calc(env(safe-area-inset-top, 0px) + 34px); z-index: 35; background: linear-gradient(to bottom, var(--voile), transparent); -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent); mask-image: linear-gradient(to bottom, #000 40%, transparent); }
+  .fondu-bas { bottom: 0; height: calc(env(safe-area-inset-bottom, 0px) + 96px); z-index: 55; background: linear-gradient(to top, var(--voile-bas) 40%, transparent); -webkit-mask-image: linear-gradient(to top, #000 55%, transparent); mask-image: linear-gradient(to top, #000 55%, transparent); }
+  .onglets-mobile { bottom: max(10px, env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 600px) {
+  main#contenu { padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px)); }
 }
 </style>
 </head>
@@ -6225,7 +6250,7 @@ function afficherNouveauMdp() {
 }
 async function entrer() {
   $("#ecran-connexion").hidden = true; $("#app").hidden = false;
-  $("#contenu").innerHTML = '<div class="chargement"><span class="pointille" aria-label="Chargement"></span></div>';
+  $("#contenu").innerHTML = squelette();
   try { await chargerTout(); }
   catch (err) { $("#contenu").innerHTML = `<div class="message erreur">Chargement impossible : ${esc(msgErreur(err))}</div>`; return; }
   const m = moi();
@@ -6376,10 +6401,36 @@ const SCENES = {
   brume: { nom: "Brume", ciel: ["#DDE3DF", "#EEF1EC", "#F5F2EA"], soleil: ["#FFFFFF", .7, .25, .35], cretes: [["#C9D2CB", .58, .15, 6], ["#AEBCB2", .68, .16, 10], ["#8FA295", .79, .13, 14], ["#6E8475", .90, .10, 25]], neige: "#F4F6F3" },
 };
 function aleatoire(s) { return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
-function crete(W, H, base, amp, graine) {
-  const r = aleatoire(graine * 997 + 13), fs = [.004, .009, .021, .047], ph = fs.map(() => r() * 6.283), w = [1, .55, .28, .12], pts = [];
-  for (let x = 0; x <= W + 8; x += 8) { let h = 0; fs.forEach((f, i) => { h += w[i] * Math.pow(1 - Math.abs(Math.sin(x * f + ph[i])), 1.6); }); h /= 1.95; pts.push(`${x},${(H * base - H * amp * h * 2.2 + (r() - .5) * 2).toFixed(1)}`); }
-  return `M0,${H} L${pts.join(" L")} L${W + 8},${H}Z`;
+function crete(W, H, base, amp, graine, doux = 0) {
+  const r = aleatoire(graine * 997 + 13), n = 3 + Math.floor(r() * 3), pics = [];
+  for (let i = 0; i < n; i++) {
+    const x = ((i + .15 + r() * .7) / n) * W, h = .55 + r() * .45, l = W * (.09 + r() * .12), e = .62 + doux * .9 + r() * .15;
+    pics.push({ x, h, l, e });
+    // épaulements : petits sommets secondaires collés au sommet principal
+    for (const c of [-1, 1]) if (r() < .8) pics.push({ x: x + c * l * (.35 + r() * .3), h: h * (.62 + r() * .2), l: l * (.35 + r() * .2), e });
+  }
+  const ph = [r() * 6.283, r() * 6.283, r() * 6.283], pts = [], pas = W / 90;
+  for (let x = -pas * 2; x <= W + pas * 2; x += pas) {
+    let h = 0;
+    for (const p of pics) { const d = Math.abs(x - p.x) / p.l; h = Math.max(h, p.h * Math.max(0, 1 - Math.pow(d, p.e))); }
+    h = h * .82 + .14 + .07 * Math.sin(x * .0045 + ph[0]) + .03 * Math.sin(x * .013 + ph[1]) + .012 * Math.sin(x * .041 + ph[2]);
+    pts.push([x, H * base - H * amp * Math.max(.04, h) * 1.75]);
+  }
+  let d = `M${pts[0][0].toFixed(1)},${H} L${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)},${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)},${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  return d + ` L${pts[pts.length - 1][0].toFixed(1)},${H} Z`;
+}
+function melange(a, b, t) {
+  const v = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16)), x = v(a), y = v(b);
+  return "#" + x.map((c, i) => Math.round(c + (y[i] - c) * t).toString(16).padStart(2, "0")).join("");
+}
+function ligneNeige(W, H, y0, graine) {
+  const r = aleatoire(graine * 31 + 7), ph = r() * 6.283, ph2 = r() * 6.283; let d = `M0,0 L${W},0`;
+  for (let x = W; x >= 0; x -= W / 60) d += ` L${x.toFixed(0)},${(y0 + H * .018 * Math.sin(x * .011 + ph) + H * .008 * Math.sin(x * .037 + ph2)).toFixed(1)}`;
+  return d + " Z";
 }
 function paysage(k, W = 1600, H = 1000) {
   const s = SCENES[k]; if (!s) return "";
@@ -6388,7 +6439,12 @@ function paysage(k, W = 1600, H = 1000) {
   if (s.etoiles) { const r = aleatoire(42); for (let i = 0; i < 140; i++) o += `<circle cx="${(r() * W).toFixed(0)}" cy="${(r() * H * .55).toFixed(0)}" r="${(r() * 1.4 + .3).toFixed(1)}" fill="#fff" opacity="${(r() * .7 + .2).toFixed(2)}"/>`; }
   const sx = W * s.soleil[2], sy = H * s.soleil[3];
   o += `<circle cx="${sx}" cy="${sy}" r="${H * .28}" fill="url(#${id}h)"/><circle cx="${sx}" cy="${sy}" r="${H * (s.astre || .045)}" fill="${s.soleil[0]}"/>`;
-  s.cretes.forEach(([c, b, a, g], i) => { const d = crete(W, H, b, a, g); o += `<path d="${d}" fill="${c}"/>`; if (i < 2) o += `<clipPath id="${id}c${i}"><rect width="${W}" height="${(H * (b - a * 1.3)).toFixed(0)}"/></clipPath><path d="${d}" fill="${s.neige}" opacity=".85" clip-path="url(#${id}c${i})"/>`; });
+  const nb = s.cretes.length;
+  s.cretes.forEach(([c, b, a, g], i) => {
+    const d = crete(W, H, b, a, g, i / Math.max(1, nb - 1)), loin = 1 - i / Math.max(1, nb - 1), brume = melange(c, s.ciel[2], .25 + .35 * loin);
+    o += `<linearGradient id="${id}g${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${brume}"/></linearGradient><path d="${d}" fill="url(#${id}g${i})"/>`;
+    if (i < 2) o += `<clipPath id="${id}c${i}"><path d="${ligneNeige(W, H, H * (b - a * 1.05), g)}"/></clipPath><path d="${d}" fill="${s.neige}" opacity="${i ? .78 : .9}" clip-path="url(#${id}c${i})"/>`;
+  });
   if (s.lac) { const y = H * .6; o += `<rect y="${y}" width="${W}" height="${H - y}" fill="#8FB3D1"/>`; for (let i = 0; i < 14; i++) o += `<rect x="${(i * 137) % W}" y="${y + 12 + i * 22}" width="${120 + (i * 53) % 200}" height="2" rx="1" fill="#fff" opacity=".35"/>`; o += `<path d="M0,${H} L0,${H * .9} Q${W * .3},${H * .86} ${W * .55},${H * .92} T${W},${H * .88} L${W},${H}Z" fill="#6E8F7A"/>`; }
   return o + "</svg>";
 }
@@ -7083,6 +7139,24 @@ window.addEventListener("hashchange", nxRouteNotif);
   };
   document.addEventListener("click", (e) => { if (e.target.closest("[data-nx-plus-tard]")) { ecrireStockage("nx-propo-push", String(Date.now())); rendre(); } });
 }
+
+
+/* Squelette pendant le chargement (03.12.2026) : la forme de la page arrive tout de suite */
+function squelette() {
+  const l = (w, h = 12, r = 8) => `<i class="sq" style="width:${w};height:${h}px;border-radius:${r}px"></i>`;
+  const carte = (lignes, cls = "") => `<div class="ac-p ${cls} sq-carte">${l("38%", 16)}${Array.from({ length: lignes }, (_, i) => `<div class="sq-ligne">${l("36px", 36, 50)}<div style="flex:1;display:grid;gap:7px">${l(70 - (i % 3) * 12 + "%")}${l(45 - (i % 2) * 10 + "%", 10)}</div></div>`).join("")}</div>`;
+  let page = "accueil";
+  try { page = lireRoute().page || "accueil"; } catch { /* route inconnue */ }
+  if (page !== "accueil") return `<div class="sq-page" aria-busy="true" aria-label="Chargement">${l("90px", 11)}${l("220px", 30, 10)}<div style="height:6px"></div>${carte(6)}</div>`;
+  return `<div class="ac sq-page" aria-busy="true" aria-label="Chargement">
+    <div class="ac-p ac-tete s12 sq-carte" style="display:grid">${l("130px", 11)}${l("240px", 34, 10)}${l("60%", 13)}<div style="display:flex;gap:8px;margin-top:6px;overflow:hidden">${l("140px", 38, 99)}${l("100px", 38, 99)}${l("90px", 38, 99)}</div></div>
+    ${carte(3, "s8 x-jour")}
+    <div class="ac-p s4 x-taches sq-carte">${l("40%", 16)}<div class="ac-compteurs">${Array.from({ length: 4 }, () => `<div class="sq-bloc">${l("28px", 26)}${l("70%", 10)}</div>`).join("")}</div></div>
+    <div class="ac-p s12 x-sem sq-carte">${l("30%", 16)}<div class="ac-sem">${Array.from({ length: 7 }, () => `<div class="ac-jour">${l("50%", 10)}${l("85%", 12)}${l("60%", 10)}</div>`).join("")}</div></div>
+  </div>`;
+}
+/* Fondus en haut et en bas sur téléphone : le contenu disparaît doucement sous les barres */
+document.body.insertAdjacentHTML("beforeend", '<div class="fondu-haut" aria-hidden="true"></div><div class="fondu-bas" aria-hidden="true"></div>');
 
 demarrer();
 </script>

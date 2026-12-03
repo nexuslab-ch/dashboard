@@ -1219,6 +1219,65 @@ b.mention { color: var(--corail); font-weight: 700; }
 .ac-propo { margin-bottom: 18px; }
 .ac-propo .nx-propo { margin: 0; background: var(--vitre); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); }
 @media (max-width: 600px) { .nx-propo { flex-wrap: wrap; } .nx-propo > div { flex-basis: calc(100% - 40px); } }
+
+/* ==========================================================================
+   Téléphone (03.12.2026) : tout plus compact, rien ne déborde
+   ========================================================================== */
+.ac-temps-liste { display: none; }
+.ac-libre { justify-content: start; padding-left: 16px; }
+@media (max-width: 600px) {
+  main#contenu { padding: 14px 12px calc(110px + env(safe-area-inset-bottom, 0px)); }
+  #btn-theme { display: none; }
+  .haut { gap: 8px; margin: 8px 10px 0; }
+  .haut .rond-btn { width: 40px; height: 40px; }
+  .ac { gap: 12px; }
+  .ac-p { padding: 16px; border-radius: 22px; }
+  .ac-p > header { margin-bottom: 10px; }
+  .ac-tete { padding: 18px 16px; gap: 14px; }
+  .ac-tete h1 { font-size: 1.65rem; margin: 4px 0; }
+  .ac-tete p { font-size: .92rem; }
+  .ac-actions { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 12px -16px 0; padding: 0 16px; }
+  .ac-actions::-webkit-scrollbar { display: none; }
+  .ac-btn { flex: none; padding: 8px 13px; font-size: .84rem; }
+  .ac-obj { gap: 12px; width: 100%; padding-top: 12px; border-top: 1px solid var(--vitre-ligne); }
+  .ac-obj .anneau { width: 54px; height: 54px; font-size: .85rem; }
+  .ac-obj b { font-size: .95rem; }
+  .ac-tete > .ac-btn { align-self: flex-start; }
+  .ac-temps, .ac-sans-heure { display: none; }
+  .ac-temps-liste { display: grid; gap: 8px; }
+  .ac-items { grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
+  .ac-item { padding: 10px 12px; border-radius: 16px; }
+  .ac-item i { width: 32px; height: 32px; }
+  .ac-compteurs { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .ac-compteurs button { padding: 10px 8px; border-radius: 16px; text-align: center; }
+  .ac-compteurs b { font-size: 1.35rem; }
+  .ac-compteurs span { font-size: .7rem; line-height: 1.2; display: block; }
+  .ac-sem { grid-auto-columns: 46%; gap: 8px; }
+  .ac-jour { min-height: 110px; padding: 10px; border-radius: 16px; }
+  .ac-big { font-size: 1.6rem; }
+  .nx-propo { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; padding: 12px 14px; }
+  .nx-propo > svg { grid-row: span 2; align-self: start; margin-top: 2px; width: 20px; height: 20px; }
+  .nx-propo b { font-size: .88rem; }
+  .nx-propo small { font-size: .78rem; }
+  .nx-propo > .btn { grid-column: 2; justify-self: start; }
+  .nx-propo > .btn + .btn { margin-left: 0; }
+  .ac-propo .nx-propo { grid-template-columns: auto 1fr auto; }
+  .ac-propo .nx-propo > div { grid-column: 2 / 4; }
+  .ac-propo .nx-propo > .btn { grid-row: 2; }
+  .ac-propo .nx-propo > [data-nx-plus-tard] { grid-column: 2; justify-self: end; }
+  .ac-propo .nx-propo > [data-nx-push] { grid-column: 3; }
+  .ac-propo { margin-bottom: 12px; }
+  .entete { gap: 12px; }
+  .entete h1 { font-size: 1.7rem; }
+  .entete .boutons { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+  .entete .boutons .btn { flex: none; }
+  .legende { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 12px; white-space: nowrap; }
+  .tx-panneau { border-radius: 22px; }
+  .tx-vues button { padding: 8px 11px; gap: 6px; font-size: .86rem; }
+  .tx-vues svg { display: none; }
+  .tx-liste { padding: 14px 12px; }
+  .tx-tache { padding: 10px 12px; }
+}
 </style>
 </head>
 <body>
@@ -6478,7 +6537,7 @@ function pageTachesV2() {
     </aside>
     <section class="tx-panneau tx-liste" aria-label="Liste des tâches">
       <div class="tx-tete"><div class="fil-tx">Tâches <b>${esc(nom)}</b></div><div class="tx-modes" role="group" aria-label="Affichage"><button type="button" data-tx-mode="liste" aria-pressed="${txEtat.mode === "liste"}">Liste</button><button type="button" data-tx-mode="tableau" aria-pressed="${txEtat.mode === "tableau"}">Tableau</button></div></div>
-      <form class="tx-ajout" id="tx-ajout">${icone("plus")}<input id="tx-ajout-texte" placeholder="Ajouter une tâche, Entrée pour enregistrer" aria-label="Nouvelle tâche" autocomplete="off"></form>
+      <form class="tx-ajout" id="tx-ajout">${icone("plus")}<input id="tx-ajout-texte" placeholder="Ajouter une tâche" aria-label="Nouvelle tâche" autocomplete="off"></form>
       <p class="tx-aide">Échéance : <b>aujourd’hui</b>, <b>demain</b>, <b>vendredi</b>, <b>12.12</b> · personne : <b>@Mehdi</b>, <b>@Arno</b> · projet : <b>#Le Box</b> · priorité : <b>!1</b> à <b>!3</b></p>
       ${txCorps()}
     </section>
@@ -6617,7 +6676,8 @@ function acTemps(reunions) {
   return `<div class="ac-temps"><div class="ac-heures">${heures.join("")}</div><div class="ac-piste">${blocs}</div>
     ${!reunions.length ? '<div class="ac-libre">Aucune réunion aujourd’hui. Journée libre pour produire.</div>' : ""}
     ${mn >= AC_H0 * 60 && mn <= AC_H1 * 60 ? `<span class="ac-maint" style="left:${pos(mn)}%" title="Maintenant"></span>` : ""}</div>
-    ${sansHeure.length ? `<div class="petit muted">Sans heure : ${sansHeure.map((r) => `<a href="#/reunions/${r.id}">${esc(r.titre)}</a>`).join(", ")}</div>` : ""}`;
+    <div class="ac-temps-liste">${reunions.length ? reunions.map((r) => `<a class="ac-item" href="#/reunions/${r.id}"><i class="ton-gris" style="font-size:.78rem;font-weight:800;width:auto;min-width:52px;padding:0 10px;border-radius:12px">${esc(r.heure || "Jour")}</i><div><b>${esc(r.titre)}</b><small>${esc(r.lieu || libelle("typeReunion", r.type) || "")}</small></div></a>`).join("") : '<div class="ac-calme" style="margin:0">Aucune réunion aujourd’hui.</div>'}</div>
+    ${sansHeure.length ? `<div class="petit muted ac-sans-heure">Sans heure : ${sansHeure.map((r) => `<a href="#/reunions/${r.id}">${esc(r.titre)}</a>`).join(", ")}</div>` : ""}`;
 }
 function acItem(ton, ic, titre, sous, attrs) {
   return `<div class="ac-item" ${attrs}><i class="ton-${ton}">${icone(ic)}</i><div><b>${esc(titre)}</b><small>${esc(sous || "")}</small></div></div>`;
